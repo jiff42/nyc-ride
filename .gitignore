@@ -1,0 +1,7 @@
+.godot/
+build/
+dist/
+.cache/
+tools/map/raw/
+tools/assets/raw/
+*.tmp
