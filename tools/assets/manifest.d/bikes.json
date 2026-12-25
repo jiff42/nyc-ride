@@ -1,0 +1,47 @@
+[
+  {
+    "id": "bike_city",
+    "path": "models/bikes/bike_city.glb",
+    "type": "model",
+    "tags": ["bike", "lod0", "player"],
+    "sources": [
+      {
+        "title": "NYC Ride parametric city bicycle (LOD0)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/bikes/bicycle.py",
+        "changes": "Generated procedurally with atlas.py; tuned to 23,674 tris."
+      }
+    ]
+  },
+  {
+    "id": "bike_city_lod1",
+    "path": "models/bikes/bike_city_lod1.glb",
+    "type": "model",
+    "tags": ["bike", "lod1"],
+    "sources": [
+      {
+        "title": "NYC Ride parametric city bicycle (LOD1)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/bikes/bicycle.py",
+        "changes": "Generated procedurally with half-res atlas; tuned to 6,036 tris."
+      }
+    ]
+  },
+  {
+    "id": "bike_city_lod2",
+    "path": "models/bikes/bike_city_lod2.glb",
+    "type": "model",
+    "tags": ["bike", "lod2"],
+    "sources": [
+      {
+        "title": "NYC Ride parametric city bicycle (LOD2)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/bikes/bicycle.py",
+        "changes": "Generated procedurally with half-res atlas; tuned to 1,870 tris."
+      }
+    ]
+  }
+]

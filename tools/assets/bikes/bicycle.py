@@ -153,7 +153,7 @@ class Bike:
         self.body = body
         lo = np.array([-.10, self.rear[1] - (.40 if "long" in s.extras else .05), self.BB[2] - .05])
         hi = np.array([.10, self.ht0[1] + .06, max(self.ht1[2], self.st1[2]) + .03])
-        m = sdf.mesh(body, lo, hi, .0042 if s.detail < .6 else (.0032 if s.detail < 1 else .0026), 4200 * min(1, s.detail ** 1.6), ao=.012)
+        m = sdf.mesh(body, lo, hi, .0046 if s.detail < .6 else (.0035 if s.detail < 1 else .0028), 3300 * min(1, s.detail ** 1.6), ao=.012)
         self.paintm.append(m)
         for a in (self.ht0, self.ht1):
             o = self.u if a is self.ht1 else -self.u
@@ -216,7 +216,7 @@ class Bike:
                       sdf.mirror(sdf.cyl(self.hub + X * .0485, self.hub + X * .0555, .0145, .0015)), k=.014)
         f = sdf.cut(f, lambda q: -(q @ self.u - self.ht0 @ self.u + .0008))
         g = min(c[2] - .02, self.hub[2])
-        m = sdf.mesh(f, [-.085, c[1] - .04, g - .03], [.085, self.hub[1] + .035, self.ht0[2] + .01], .004 if s.detail < .6 else .0026, 1700 * min(1, s.detail ** 1.6), ao=.01)
+        m = sdf.mesh(f, [-.085, c[1] - .04, g - .03], [.085, self.hub[1] + .035, self.ht0[2] + .01], .0042 if s.detail < .6 else .0028, 1200 * min(1, s.detail ** 1.6), ao=.01)
         self.paintf.append(m)
 
     def tyre_prof(self):
@@ -230,7 +230,7 @@ class Bike:
     def wheel(self, front):
         s = self.s
         parts, cut = [], []
-        n = self.q(64)
+        n = self.q(48)
         pr, vs = self.tyre_prof()
         parts.append(lathe(pr, n, vs=vs, turns=8, crease=60).turn(TO_X).region(atlas.TYRE))
         ri = s.wheel - 2 * s.tyre - .001
@@ -248,23 +248,23 @@ class Bike:
         hw = .034 if front else .030
         hr = .013 if front else .016
         prof = [(0, -hw - .012), (.009, -hw - .012), (.010, -hw - .003), (.021, -hw - .002), (.0215, hw - .002), (.021, hw + .002), (.010, hw + .003), (.009, hw + .012), (0, hw + .012)]
-        parts.append(lathe(prof, self.q(18)).turn(TO_X).region(M["silver" if s.colours.get("hub") else "black"]))
+        parts.append(lathe(prof, self.q(14)).turn(TO_X).region(M["silver" if s.colours.get("hub") else "black"]))
         ax = .056 if front else .069
-        self_ax = lathe([(0, -ax), (.0085, -ax), (.0085, ax), (0, ax)], 12).turn(TO_X).region(M["graphite"])
+        self_ax = lathe([(0, -ax), (.0085, -ax), (.0085, ax), (0, ax)], 8).turn(TO_X).region(M["graphite"])
         parts.append(self_ax)
-        N = 24
+        N = 20
         for i in range(N):
             t = 2 * np.pi * (i + .5) / N
             side = 1 if i % 2 else -1
             off = (1 if i % 4 < 2 else -1) * 1.15
             a = np.array([side * hw, .0195 * np.cos(t + off), .0195 * np.sin(t + off)])
             b = np.array([side * .001, (ri - dp + .002) * np.cos(t), (ri - dp + .002) * np.sin(t)])
-            parts.append(sweep([a, b], .0010, 4, cap=False).region(M["steel" if s.colours.get("hub") else "graphite"]))
+            parts.append(sweep([a, b], .0010, 3, cap=False).region(M["steel" if s.colours.get("hub") else "graphite"]))
             e = (b - a) / np.linalg.norm(b - a)
-            parts.append(sweep([b - e * .014, b], .0018, 5, cap=False).region(M["silver"]))
+            parts.append(sweep([b - e * .014, b], .0018, 4, cap=False).region(M["silver"]))
         t = 1.3
         v = np.array([0, np.cos(t), np.sin(t)])
-        parts.append(sweep([v * (ri - dp), v * (ri - dp - .038)], .0032, 8).region(M["black"]))
+        parts.append(sweep([v * (ri - dp), v * (ri - dp - .038)], .0032, 6).region(M["black"]))
         rr = .080
         x = -hw - .008
         for sg in (1, -1):
@@ -283,14 +283,14 @@ class Bike:
                 for k, q in enumerate(rr):
                     prof += [(q - .003, -.002), (q - .003, .0015), (q + .0015, .0015), (q + .0015, .0022)]
                 prof += [(rr[-1] + .0015, .0025), (.014, .0025), (.014, -.002), (0, -.002)]
-                parts.append(lathe(prof, self.q(20), crease=25).turn(TO_X).move((.0495, 0, 0)).region(M["silver"]))
+                parts.append(lathe(prof, self.q(16), crease=25).turn(TO_X).move((.0495, 0, 0)).region(M["silver"]))
             if not s.gears:
-                g, _ = tooth_ring(s.cog, .0025, .012, 0)
+                g, _ = tooth_ring(s.cog, .0025, .012, 0, seg=3)
                 parts.append(g.turn(TO_X).move((.046, 0, 0)).region(M["silver"]))
             else:
-                g, _ = tooth_ring(s.cog, .0025, .012)
+                g, _ = tooth_ring(s.cog, .0025, .012, seg=3)
                 parts.append(g.turn(TO_X).move((.045, 0, 0)).region(M["silver"]))
-                parts.append(lathe([(0, -.036), (.036, -.036), (.041, -.030), (.041, .030), (.036, .036), (0, .036)], 28).turn(TO_X).region(M["silver"]))
+                parts.append(lathe([(0, -.036), (.036, -.036), (.041, -.030), (.041, .030), (.036, .036), (0, .036)], 18).turn(TO_X).region(M["silver"]))
         return join(parts), join(cut)
 
     def pads(self):
@@ -353,20 +353,23 @@ class Bike:
             r = .075 if x > 0 else .03
             lo = [min(a[0], b[0]) - .025, min(0, b[1]) - r, -r]
             hi = [max(a[0], b[0]) + .025, max(0, b[1]) + r, r]
-            parts.append(sdf.mesh(f, lo, hi, .0022, 620 * min(1, s.detail ** 1.5), ao=.006).region(M[mat]))
+            parts.append(sdf.mesh(f, lo, hi, .0024, 420 * min(1, s.detail ** 1.5), ao=.006).region(M[mat]))
         return join(parts)
 
     def pedal(self, x):
         s = self.s
-        parts = [lathe([(0, 0), (.007, 0), (.007, .11), (0, .11)], self.q(10)).turn(TO_X).region(M["steel"])]
+        parts = [lathe([(0, 0), (.007, 0), (.007, .11), (0, .11)], self.q(8)).turn(TO_X).region(M["steel"])]
         o = np.array([.070, 0, 0])
-        f = sdf.cut(sdf.box(o, (.046, .047, .0085), .004), sdf.box(o + [0, .026, 0], (.034, .013, .02), .006), sdf.box(o + [0, -.026, 0], (.034, .013, .02), .006), k=.002)
-        f = sdf.union(f, sdf.cyl(o - X * .046, o + X * .046, .0115), k=.006)
-        parts.append(sdf.mesh(f, [0, -.055, -.02], [.125, .055, .02], .0022, 500 * min(1, s.detail ** 1.4), ao=.006).region(M["black"]))
+        if s.detail < .25:
+            parts.append(box((.092, .094, .017), .002, o).region(M["black"]))
+        else:
+            f = sdf.cut(sdf.box(o, (.046, .047, .0085), .004), sdf.box(o + [0, .026, 0], (.034, .013, .02), .006), sdf.box(o + [0, -.026, 0], (.034, .013, .02), .006), k=.002)
+            f = sdf.union(f, sdf.cyl(o - X * .046, o + X * .046, .0115), k=.006)
+            parts.append(sdf.mesh(f, [0, -.055, -.02], [.125, .055, .02], .0024, 300 * min(1, s.detail ** 1.4), ao=.006).region(M["black"]))
         if s.detail >= .5:
             for i in range(3):
                 for y in (-.043, .043):
-                    parts.append(sweep([[.034 + i * .024, y, -.0115], [.034 + i * .024, y, .0115]], .0016, 5).region(M["steel"]))
+                    parts.append(sweep([[.034 + i * .024, y, -.0115], [.034 + i * .024, y, .0115]], .0016, 4).region(M["steel"]))
             if s.detail >= .3:
                 for y in (-1, 1):
                     parts.append(box((.05, .003, .010), .001, (.070, y * .0475, 0)).region(M["amber"]))
@@ -440,14 +443,14 @@ class Bike:
         for sx in (-.0075, .0085):
             f = sdf.union(sdf.cone(A + X * sx, B + X * sx, .0095, .0095, flat=((1, 0, 0), .22)), sdf.cyl(A + X * (sx - .0015), A + X * (sx + .0015), .014), sdf.cyl(B + X * (sx - .0015), B + X * (sx + .0015), .014), k=.006)
             lo, hi = np.minimum(A, B) - .02, np.maximum(A, B) + .02
-            self.solid.append(sdf.mesh(f, lo + X * sx, hi + X * sx, .0018, 190).region(M["graphite"]))
+            self.solid.append(sdf.mesh(f, lo + X * sx, hi + X * sx, .0020, 110).region(M["graphite"]))
         for c in (A, B):
-            g, _ = tooth_ring(11, .0028, .004)
+            g, _ = tooth_ring(11, .0028, .004, seg=3)
             self.solid.append(g.turn(TO_X).move(c).region(M["black"]))
         top = self.rear + [.066, -.006, -.026]
         f = sdf.union(sdf.cone(top, A + [.018, .002, .006], .012, .012, flat=((1, 0, 0), .7)), sdf.cyl(A + X * .008, A + X * .030, .014, .004),
                       sdf.cyl(top - X * .006, top + X * .010, .012, .003), sdf.box((top + A) / 2 + [.014, 0, 0], (.010, .013, .018), .005), k=.010)
-        self.solid.append(sdf.mesh(f, np.minimum(top, A) - .03, np.maximum(top, A) + .05, .002, 560, ao=.006).region(M["graphite"]))
+        self.solid.append(sdf.mesh(f, np.minimum(top, A) - .03, np.maximum(top, A) + .05, .0022, 320, ao=.006).region(M["graphite"]))
 
     def cable(self, pts, r=.0024, to=None, n=5):
         if self.s.detail < .5:
@@ -533,35 +536,37 @@ class Bike:
             tilt /= np.linalg.norm(tilt)
             pv = inb + tilt * .032 + out * .004
             body = sdf.union(sdf.cyl(inb - ga * .009, inb + ga * .009, .0165, .002), sdf.cone(inb + tilt * .015, pv + ga * .008, .0100, .0100), sdf.cone(pv, pv + ga * .042 - tilt * .004, .0092, .0080), k=.010)
-            self.steer.append(sdf.mesh(body, np.minimum(inb, pv) - .065, np.maximum(inb, pv) + .065, .0022, 460 * min(1, s.detail ** 1.4), ao=.006).region(M["black"]))
+            if s.detail >= .25:
+                self.steer.append(sdf.mesh(body, np.minimum(inb, pv) - .065, np.maximum(inb, pv) + .065, .0026, 220 * min(1, s.detail ** 1.4), ao=.006).region(M["black"]))
             bl = spline([pv, pv + out * .022 + tilt * .012, pv + out * .062 + tilt * .013, pv + out * .098 + tilt * .017], 5)
             f = sdf.union(sdf.path(bl, np.linspace(.0066, .0050, len(bl)), flat=(tuple(np.cross(out, tilt)), 1.35)), sdf.cone(bl[-1], bl[-1] + out * .001, .0072))
-            self.levers[sx] = (pv, sdf.mesh(f, bl.min(0) - .015, bl.max(0) + .015, .0018, 430 * min(1, s.detail ** 1.4)).region(M["graphite" if s.bar == "flat" else "silver"]), np.cross(out, -tilt))
+            self.levers[sx] = (pv, sdf.mesh(f, bl.min(0) - .015, bl.max(0) + .015, .0022, 220 * min(1, s.detail ** 1.4)).region(M["graphite" if s.bar == "flat" else "silver"]), np.cross(out, -tilt))
             self.gripd[sx] = out
             if (s.gears or sx > 0) and s.detail >= .5:
                 sh = at(.182)
                 f = sdf.union(sdf.box(sh + tilt * .010 + dn * .022, (.017, .017, .011), .006), sdf.cyl(sh - ga * .005, sh + ga * .005, .0160, .002), k=.008)
-                self.steer.append(sdf.mesh(f, sh - .06, sh + .06, .0022, 280).region(M["black"]))
+                self.steer.append(sdf.mesh(f, sh - .06, sh + .06, .0026, 140).region(M["black"]))
                 p0 = sh + dn * .030 - tilt * .002
-                self.steer.append(sweep([p0, p0 - tilt * .018 + out * .012, p0 - tilt * .024 + out * .030], [.004, .0045, .0038], 6).region(M["graphite"]))
+                self.steer.append(sweep([p0, p0 - tilt * .018 + out * .012, p0 - tilt * .024 + out * .030], [.004, .0045, .0038], 5).region(M["graphite"]))
             h = pv + ga * .042
             head = self.ht0 + self.u * s.head_tube * .72
             side = -sx
             self.cable([h, h + ga * .055 + F * .030, clamp + X * sx * .055 + self.n * .060 + Z * -.030, head + X * side * .020 + self.n * .045 + Z * -.015, self.ht0 + self.u * .035 + X * side * .024 - self.n * .012], to=self.steer)
         cp = clamp + self.n * .052 + self.u * .010
         self.comp = cp + self.u * .006
-        self.seg(clamp + X * .032 - X * .006, clamp + X * .032 + X * .006, .0180, "black", 14, self.steer)
-        arm = sdf.path([clamp + X * .032 + self.u * .014, clamp + X * .030 + self.n * .030 + self.u * .014, cp - self.u * .003], [.006, .006, .010], flat=(tuple(self.u), .55))
-        self.steer.append(sdf.mesh(arm, np.minimum(clamp, cp) - .04, np.maximum(clamp, cp) + [.06, .04, .04], .002, 300).region(M["black"]))
+        if s.detail >= .25:
+            self.seg(clamp + X * .032 - X * .006, clamp + X * .032 + X * .006, .0180, "black", 10, self.steer)
+            arm = sdf.path([clamp + X * .032 + self.u * .014, clamp + X * .030 + self.n * .030 + self.u * .014, cp - self.u * .003], [.006, .006, .010], flat=(tuple(self.u), .55))
+            self.steer.append(sdf.mesh(arm, np.minimum(clamp, cp) - .04, np.maximum(clamp, cp) + [.06, .04, .04], .0026, 140 * min(1, s.detail ** 1.4)).region(M["black"]))
         if s.detail >= .5:
             bx = clamp - X * .062 + self.bar_z(-.062)
-            self.seg(bx - X * .005, bx + X * .005, .0150, "black", 14, self.steer)
+            self.seg(bx - X * .005, bx + X * .005, .0150, "black", 10, self.steer)
             bc = bx + Z * .017 + F * .004
             dome = [(.0205, 0), (.0215, .0015), (.0212, .006), (.0190, .013), (.0135, .0185), (.006, .0212), (0, .0218)]
-            self.steer.append(lathe(dome, self.q(16), crease=50).move(bc).region(M["brass"]))
-            self.steer.append(lathe([(0, 0), (.0205, 0)], self.q(14)).move(bc).region(M["black"]))
-            self.steer.append(lathe([(0, 0), (.0035, 0), (.0035, .003), (0, .004)], 8).move(bc + Z * .021).region(M["steel"]))
-            self.steer.append(sweep([bc + [.018, -.012, .002], bc + [.030, -.018, .006], bc + [.036, -.024, .010]], [.003, .0035, .0045], 6).region(M["black"]))
+            self.steer.append(lathe(dome, self.q(12), crease=50).move(bc).region(M["brass"]))
+            self.steer.append(lathe([(0, 0), (.0205, 0)], self.q(10)).move(bc).region(M["black"]))
+            self.steer.append(lathe([(0, 0), (.0035, 0), (.0035, .003), (0, .004)], 6).move(bc + Z * .021).region(M["steel"]))
+            self.steer.append(sweep([bc + [.018, -.012, .002], bc + [.030, -.018, .006], bc + [.036, -.024, .010]], [.003, .0035, .0045], 5).region(M["black"]))
             self.bell = bc
 
     def bar_z(self, x):
@@ -572,14 +577,15 @@ class Bike:
     def lights(self):
         s = self.s
         c = self.crown + self.n * .062 + self.u * .020 if s.bar != "flat" else self.clamp + X * .075 + self.bar_z(.075) + np.array([0, .032, .002])
-        if s.bar == "flat":
-            b = self.clamp + X * .075 + self.bar_z(.075)
-            self.seg(b - X * .007, b + X * .007, .0150, "black", 14, self.steer)
-        else:
-            self.seg(self.crown + self.n * .012 + self.u * .015, c - self.n * .02, .0045, "black", 8, self.forkp)
-        f = sdf.cone(c - [0, .026, 0], c + [0, .024, 0], .0135, .0165)
-        f = sdf.cut(f, lambda q: (c[1] + .026) - q[:, 1])
-        self.steer.append(sdf.mesh(f, c - .05, c + .05, .002, 320 * min(1, s.detail ** 1.4)).region(M["black"]))
+        if s.detail >= .25:
+            if s.bar == "flat":
+                b = self.clamp + X * .075 + self.bar_z(.075)
+                self.seg(b - X * .007, b + X * .007, .0150, "black", 10, self.steer)
+            else:
+                self.seg(self.crown + self.n * .012 + self.u * .015, c - self.n * .02, .0045, "black", 6, self.forkp)
+            f = sdf.cone(c - [0, .026, 0], c + [0, .024, 0], .0135, .0165)
+            f = sdf.cut(f, lambda q: (c[1] + .026) - q[:, 1])
+            self.steer.append(sdf.mesh(f, c - .05, c + .05, .0025, 160 * min(1, s.detail ** 1.4)).region(M["black"]))
         self.head = c + [0, .0262, 0]
         t = self.BB + self.sd * (s.saddle - .13) + [0, -.0195, 0]
         if "rack" in s.extras:
@@ -602,7 +608,7 @@ class Bike:
             both = []
             for inner in (0, 1):
                 pr = [(a - .0012 * inner, b) for a, b in (sec[::-1] if inner else sec)]
-                m = lathe(pr, self.q(22), arc=a1 - a0, crease=60)
+                m = lathe(pr, self.q(18), arc=a1 - a0, crease=60)
                 both.append(m.turn(TO_X).turn(rot(X, a0)).move(c))
             guard = join(both)
             if black:
@@ -613,24 +619,24 @@ class Bike:
                 p = c + (r - .004) * np.array([0, np.cos(np.radians(a)), np.sin(np.radians(a))])
                 hx = .052 if front else .062
                 for sx in (-1, 1):
-                    self.seg(c + [sx * hx, -.004, .010], p + X * sx * w, .0022, "steel", 6, self.forkp if front else self.solid)
+                    self.seg(c + [sx * hx, -.004, .010], p + X * sx * w, .0022, "steel", 5, self.forkp if front else self.solid)
 
     def rack(self):
         z, y = self.rack_z(), self.rear[1]
         y0, y1 = y + .17, y - .23
         r = .0052
-        loop = spline([[-.055, y0, z], [-.062, y0 - .1, z], [-.062, y1 + .03, z], [-.045, y1, z], [.045, y1, z], [.062, y1 + .03, z], [.062, y0 - .1, z], [.055, y0, z]], 6)
+        loop = spline([[-.055, y0, z], [-.062, y0 - .1, z], [-.062, y1 + .03, z], [-.045, y1, z], [.045, y1, z], [.062, y1 + .03, z], [.062, y0 - .1, z], [.055, y0, z]], 4)
         k = self.solid
-        k.append(sweep(loop, r, self.q(6)).region(M["black"]))
+        k.append(sweep(loop, r, self.q(5)).region(M["black"]))
         for x in (-.02, .02):
-            k.append(sweep([[x, y0, z], [x, y1, z]], r * .8, self.q(7)).region(M["black"]))
+            k.append(sweep([[x, y0, z], [x, y1, z]], r * .8, self.q(5)).region(M["black"]))
         for yy in (y0, y - .02, y1 + .06):
-            k.append(sweep([[-.06, yy, z - .002], [.06, yy, z - .002]], r * .8, self.q(7)).region(M["black"]))
+            k.append(sweep([[-.06, yy, z - .002], [.06, yy, z - .002]], r * .8, self.q(5)).region(M["black"]))
         for sx in (-1, 1):
             for yy in (y + .05, y - .13):
-                k.append(sweep([self.rear + [sx * .070, -.004, .018], [sx * .062, yy, z]], r * .85, self.q(7)).region(M["black"]))
+                k.append(sweep([self.rear + [sx * .070, -.004, .018], [sx * .062, yy, z]], r * .85, self.q(5)).region(M["black"]))
         for x in (-.05, .05):
-            k.append(sweep([[x, y0, z], self.BB + self.sd * (z - self.BB[2]) / self.sd[2] + [x * .3, -.015, 0]], r * .8, 6).region(M["black"]))
+            k.append(sweep([[x, y0, z], self.BB + self.sd * (z - self.BB[2]) / self.sd[2] + [x * .3, -.015, 0]], r * .8, 5).region(M["black"]))
 
     def basket(self):
         """Wire basket on the steering assembly."""
@@ -771,9 +777,11 @@ class Bike:
         root = s.name
         cp = self.comp + self.u * .004
         tilt = rot(X, 34 if s.bar == "flat" else 24)
-        case = sdf.mesh(sdf.box((0, 0, 0), (.0315, .0265, .0080), .006), [-.04, -.035, -.015], [.04, .035, .015], .0015, 240 * min(1, s.detail ** 1.4))
-        self.steer.append(case.region(M["black"]).turn(tilt).move(cp))
-        self.solid.append(self.lens(self.tail, .015, .021).region(M["red"]))
+        if s.detail >= .25:
+            case = sdf.mesh(sdf.box((0, 0, 0), (.0315, .0265, .0080), .006), [-.04, -.035, -.015], [.04, .035, .015], .0020, 120 * min(1, s.detail ** 1.4))
+            self.steer.append(case.region(M["black"]).turn(tilt).move(cp))
+        if s.detail >= .25:
+            self.solid.append(self.lens(self.tail, .015, .021).region(M["red"]))
         if s.detail >= .3:
             lamp = self.steer if s.bar == "flat" else self.forkp
             lamp.append(self.lens(self.head, .0145, .0145).region(M["lens"]))
@@ -824,7 +832,7 @@ class Bike:
 
     def lens(self, c, w, h):
         e = sdf.ellipsoid(c, (w, .005, h))
-        return sdf.mesh(e, c - np.array([w, .006, h]) * 1.2, c + np.array([w, .006, h]) * 1.2, .0012, 160)
+        return sdf.mesh(e, c - np.array([w, .006, h]) * 1.2, c + np.array([w, .006, h]) * 1.2, .0016, 72)
 
 
 SPECS = [
@@ -846,9 +854,10 @@ def main(only):
     for s in SPECS:
         if only and s.name not in only:
             continue
-        for suf, d in (("", 1.0), ("_lod1", .45), ("_lod2", .13)):
+        for suf, d in (("", 1.0), ("_lod1", .42), ("_lod2", .13)):
             import dataclasses
-            info[s.name + suf] = Bike(dataclasses.replace(s, detail=d)).write(OUT / f"{s.name}{suf}.glb", tex)
+            t_use = tex if suf == "" else half
+            info[s.name + suf] = Bike(dataclasses.replace(s, detail=d)).write(OUT / f"{s.name}{suf}.glb", t_use)
         print(s.name, {k: info[k]["tris"] for k in info if k.startswith(s.name)})
 
     OUT.mkdir(parents=True, exist_ok=True)

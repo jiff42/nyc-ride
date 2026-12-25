@@ -1,4 +1,208 @@
 {
  "version": 1,
- "assets": []
+ "assets": [
+  {
+   "id": "bike_city",
+   "path": "models/bikes/bike_city.glb",
+   "type": "model",
+   "tags": [
+    "bike",
+    "lod0",
+    "player"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride parametric city bicycle (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/bikes/bicycle.py",
+     "changes": "Generated procedurally with atlas.py; tuned to 23,674 tris."
+    }
+   ],
+   "bytes": 2269996,
+   "tris": [
+    23674
+   ],
+   "size_m": [
+    0.719,
+    1.783,
+    1.271
+   ],
+   "group": "bikes"
+  },
+  {
+   "id": "bike_city_lod1",
+   "path": "models/bikes/bike_city_lod1.glb",
+   "type": "model",
+   "tags": [
+    "bike",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride parametric city bicycle (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/bikes/bicycle.py",
+     "changes": "Generated procedurally with half-res atlas; tuned to 6,036 tris."
+    }
+   ],
+   "bytes": 744236,
+   "tris": [
+    6036
+   ],
+   "size_m": [
+    0.709,
+    1.783,
+    1.272
+   ],
+   "group": "bikes"
+  },
+  {
+   "id": "bike_city_lod2",
+   "path": "models/bikes/bike_city_lod2.glb",
+   "type": "model",
+   "tags": [
+    "bike",
+    "lod2"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride parametric city bicycle (LOD2)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/bikes/bicycle.py",
+     "changes": "Generated procedurally with half-res atlas; tuned to 1,870 tris."
+    }
+   ],
+   "bytes": 587964,
+   "tris": [
+    1870
+   ],
+   "size_m": [
+    0.707,
+    1.745,
+    1.253
+   ],
+   "group": "bikes"
+  },
+  {
+   "id": "rider_default",
+   "path": "models/riders/rider_default.glb",
+   "type": "model",
+   "tags": [
+    "rider",
+    "lod0",
+    "player"
+   ],
+   "sources": [
+    {
+     "title": "MakeHuman System Assets (base mesh, young_caucasian_male skin, eyebrow001, high-poly eyes, short02 hair, male_casualsuit05)",
+     "author": "MakeHuman Team (Data Collection AB, Joel Palmius, Jonas Hauquier)",
+     "licence": "CC0-1.0",
+     "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+     "changes": "Built via MPFB 2.0.18, game_engine rig renamed to Godot Humanoid, Head/Body split, texture capped to 1024px, LOD0 decimated to <=25k tris."
+    },
+    {
+     "title": "punkduck_cycling_shoes (from shoes02_ccby)",
+     "author": "punkduck",
+     "licence": "CC-BY-3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+     "url": "https://files.makehumancommunity.org/asset_packs/shoes02/shoes02_ccby.zip",
+     "changes": "Fitted via MPFB, texture capped to 512px, joined into Body mesh."
+    },
+    {
+     "title": "Procedural urban commuter cycling helmet",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/riders/build_rider.py",
+     "changes": "Joined into Head mesh, weighted to Head bone."
+    }
+   ],
+   "bytes": 1113812,
+   "tris": [
+    23500
+   ],
+   "size_m": null,
+   "group": "riders"
+  },
+  {
+   "id": "rider_default_lod1",
+   "path": "models/riders/rider_default_lod1.glb",
+   "type": "model",
+   "tags": [
+    "rider",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "MakeHuman System Assets (base, skin, brows, eyes, hair, male_casualsuit05)",
+     "author": "MakeHuman Team (Data Collection AB, Joel Palmius, Jonas Hauquier)",
+     "licence": "CC0-1.0",
+     "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+     "changes": "LOD1 decimated to <=8k tris, textures capped to 512px."
+    },
+    {
+     "title": "punkduck_cycling_shoes (from shoes02_ccby)",
+     "author": "punkduck",
+     "licence": "CC-BY-3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+     "url": "https://files.makehumancommunity.org/asset_packs/shoes02/shoes02_ccby.zip",
+     "changes": "LOD1 decimated with Body mesh."
+    },
+    {
+     "title": "Procedural urban commuter cycling helmet",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/riders/build_rider.py",
+     "changes": "LOD1 decimated with Head mesh."
+    }
+   ],
+   "bytes": 417124,
+   "tris": [
+    7198
+   ],
+   "size_m": null,
+   "group": "riders"
+  },
+  {
+   "id": "rider_default_lod2",
+   "path": "models/riders/rider_default_lod2.glb",
+   "type": "model",
+   "tags": [
+    "rider",
+    "lod2"
+   ],
+   "sources": [
+    {
+     "title": "MakeHuman System Assets (base, skin, brows, eyes, hair, male_casualsuit05)",
+     "author": "MakeHuman Team (Data Collection AB, Joel Palmius, Jonas Hauquier)",
+     "licence": "CC0-1.0",
+     "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+     "changes": "LOD2 decimated to <=2.5k tris, textures capped to 256px."
+    },
+    {
+     "title": "punkduck_cycling_shoes (from shoes02_ccby)",
+     "author": "punkduck",
+     "licence": "CC-BY-3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+     "url": "https://files.makehumancommunity.org/asset_packs/shoes02/shoes02_ccby.zip",
+     "changes": "LOD2 decimated with Body mesh."
+    },
+    {
+     "title": "Procedural urban commuter cycling helmet",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/riders/build_rider.py",
+     "changes": "LOD2 decimated with Head mesh."
+    }
+   ],
+   "bytes": 163832,
+   "tris": [
+    2134
+   ],
+   "size_m": null,
+   "group": "riders"
+  }
+ ]
 }
