@@ -260,7 +260,7 @@ def build_base_rider(max_res=1024):
         "age": 0.52,        # ~30 years old
         "muscle": 0.56,
         "weight": 0.45,
-        "height": 0.65,     # ~1.79 m so legs/arms hit bike-rig.md targets
+        "height": 0.55,     # ~1.79 m realistic adult cyclist
         "proportions": 0.72,
     })
     basemesh = HumanService.create_human(
@@ -320,6 +320,10 @@ def build_base_rider(max_res=1024):
                     bpy.ops.object.modifier_apply(modifier=mod.name)
                 except Exception:
                     obj.modifiers.remove(mod)
+
+    # Refit the armature to the baked basemesh vertices (MPFB fits rigs against the raw Basis before shape keys are applied).
+    from bl_ext.user_default.mpfb.services.rigservice import RigService
+    RigService.refit_existing_armature(armature, basemesh)
 
     # Bake every mesh & armature into clean world space rotated 180° around Z (+Y forward in Blender = -Z in glTF),
     # then translate both edit_bones and mesh vertices identically so feet sit at Z=0 with identity transforms.

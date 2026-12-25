@@ -206,17 +206,18 @@ func is_first_person() -> bool:
 
 
 func head_eye_transform() -> Transform3D:
-	if _skeleton and _bones.has(&"Head"):
-		var head_idx := _bone_idx(&"Head")
-		var skel_xf := _skeleton.global_transform
-		var head_global := skel_xf * _skeleton.get_bone_global_pose(head_idx)
-		var eye_pos := head_global.origin + Vector3(0.0, 0.09, 0.0)
-		var fwd := -global_transform.basis.z
-		var up := global_transform.basis.y
-		eye_pos += up * 0.06 + fwd * 0.12
-		return Transform3D(global_transform.basis, eye_pos)
+	if _skeleton:
+		var bone_name := &"Head" if _bones.has(&"Head") else (&"Neck" if _bones.has(&"Neck") else &"")
+		if bone_name != &"":
+			var idx := _bone_idx(bone_name)
+			var skel_xf := _skeleton.global_transform
+			var bone_global := skel_xf * _skeleton.get_bone_global_pose(idx)
+			var fwd := -global_transform.basis.z
+			var up := global_transform.basis.y
+			var eye_pos := bone_global.origin + (up * 0.14 + fwd * 0.04 if bone_name == &"Head" else up * 0.27 + fwd * 0.06)
+			return Transform3D(global_transform.basis, eye_pos)
 	var base_xf := bike_visual.global_transform if bike_visual else (bike.render_transform() if bike else global_transform)
-	return Transform3D(base_xf.basis, base_xf * Vector3(0.0, 1.54, -0.06))
+	return Transform3D(base_xf.basis, base_xf * Vector3(0.0, 1.50, -0.18))
 
 
 func _process(delta: float) -> void:
@@ -264,31 +265,33 @@ func _solve_pose(delta: float) -> void:
 		var stand_lift := _sprint_smooth * 0.14
 		var stand_fwd := -_sprint_smooth * 0.09
 		var sag := bike.body_sag * 0.65
-		var stop_drop := -_foot_down_blend * 0.04
-		var hips_target := saddle_skel + Vector3(sway, 0.085 + stand_lift + sag + stop_drop, 0.025 + stand_fwd)
+		var stop_drop := -_foot_down_blend * 0.03
+		var hips_target := saddle_skel + Vector3(sway, 0.025 + stand_lift + sag + stop_drop, -0.065 + stand_fwd)
 		_set_bone_global_origin(hips_idx, hips_target)
 		var hip_roll := -sway * 1.4
-		var hip_pitch := -(0.22 + _sprint_smooth * 0.16 + _brake_smooth * 0.06)
+		var hip_pitch := -(0.34 + _sprint_smooth * 0.10 + _brake_smooth * 0.05)
 		var hip_delta := Basis(Vector3.BACK, hip_roll) * Basis(Vector3.RIGHT, hip_pitch)
 		_set_bone_global_basis(hips_idx, hip_delta * (_rest_global[hips_idx] as Transform3D).basis.orthonormalized())
 
-	# Spine / Chest / UpperChest lean forward naturally into the bars.
-	var total_forward := 0.24 + _sprint_smooth * 0.22 + _brake_smooth * 0.10 - _foot_down_blend * 0.12
+	# Spine / Chest / UpperChest lean forward naturally so hands lock solidly onto the grips.
+	var total_forward := 0.58 + _sprint_smooth * 0.14 + _brake_smooth * 0.06 - _foot_down_blend * 0.02
 	var counter_roll := sin(d.crank_angle) * (0.015 + _sprint_smooth * 0.06) * (1.0 - _foot_down_blend)
 	_apply_spine_delta(&"Spine", Basis(Vector3.RIGHT, -total_forward * 0.40) * Basis(Vector3.BACK, counter_roll * 0.5))
 	_apply_spine_delta(&"Chest", Basis(Vector3.RIGHT, -total_forward * 0.35) * Basis(Vector3.BACK, counter_roll * 0.5))
 	_apply_spine_delta(&"UpperChest", Basis(Vector3.RIGHT, -total_forward * 0.25))
+	_apply_spine_delta(&"LeftShoulder", Basis(Vector3.UP, 0.25) * Basis(Vector3.RIGHT, -0.14))
+	_apply_spine_delta(&"RightShoulder", Basis(Vector3.UP, -0.25) * Basis(Vector3.RIGHT, -0.14))
 
 	# Neck and head look level down the road and turn slightly into corners.
 	var look_yaw := clampf(-_steer_smooth * 0.6 - d.lean * 0.35, -0.38, 0.38)
-	var look_up := total_forward * 0.72 + 0.10
+	var look_up := (0.34 + total_forward) * 0.78 + 0.10
 	_apply_spine_delta(&"Neck", Basis(Vector3.UP, look_yaw * 0.4) * Basis(Vector3.RIGHT, look_up * 0.45))
 	_apply_spine_delta(&"Head", Basis(Vector3.UP, look_yaw * 0.6) * Basis(Vector3.RIGHT, look_up * 0.55))
 
 	# Legs: right foot locked to PedalTopR, left foot blends to ground when holding.
 	var pedal_r_skel := skel_inv * _target_pedal_world(false)
 	var pedal_l_skel := skel_inv * _target_pedal_world(true)
-	var ground_l_skel := skel_inv * (global_transform * Vector3(-0.26, 0.05, -0.02))
+	var ground_l_skel := skel_inv * (global_transform * Vector3(-0.26, 0.02, -0.02))
 	var foot_l_target := pedal_l_skel.lerp(ground_l_skel, _foot_down_blend)
 	var ankle_offset := Vector3(0.0, 0.085, 0.03)
 
@@ -322,9 +325,12 @@ func _solve_pose(delta: float) -> void:
 		float(_rest_lengths.get(&"arm_r_1", 0.28)),
 		float(_rest_lengths.get(&"arm_r_2", 0.26))
 	)
+	# Orient palms downward over the horizontal grips so fingers wrap naturally.
+	_orient_hand(&"LeftHand", true)
+	_orient_hand(&"RightHand", false)
 
-	_curl_fingers(FINGER_BONES_L, 0.52 + d.rear_brake * 0.22, -1.0)
-	_curl_fingers(FINGER_BONES_R, 0.52 + d.front_brake * 0.22, 1.0)
+	_curl_fingers(FINGER_BONES_L, 0.58 + d.rear_brake * 0.22, -1.0)
+	_curl_fingers(FINGER_BONES_R, 0.58 + d.front_brake * 0.22, 1.0)
 
 
 func _target_saddle_world() -> Vector3:
@@ -371,6 +377,16 @@ func _orient_foot(bname: StringName, tilt: Basis) -> void:
 	if idx < 0:
 		return
 	var rest_b := (_rest_global[idx] as Transform3D).basis.orthonormalized()
+	_set_bone_global_basis(idx, tilt * rest_b)
+
+
+func _orient_hand(bname: StringName, left: bool) -> void:
+	var idx := _bone_idx(bname)
+	if idx < 0:
+		return
+	var rest_b := (_rest_global[idx] as Transform3D).basis.orthonormalized()
+	var s := -1.0 if left else 1.0
+	var tilt := Basis(Vector3.RIGHT, -0.35) * Basis(Vector3.UP, s * 0.15) * Basis(Vector3.BACK, s * 0.15)
 	_set_bone_global_basis(idx, tilt * rest_b)
 
 

@@ -60,8 +60,17 @@ def main():
             entries.append(rec)
     ids = [e["id"] for e in entries]
     errors += [f"duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    covered_glbs = {p for p in covered if p.suffix == ".glb" and p.with_suffix(".glb.import").exists()}
+    def is_extracted_glb_tex(f: Path) -> bool:
+        if f.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+            return False
+        for g in covered_glbs:
+            if f.parent == g.parent and f.name.startswith(g.stem + "_"):
+                return True
+        return False
+
     for f in ASSETS.rglob("*"):
-        if f.is_file() and f.suffix not in IGNORED and not any(c == f or c in f.parents for c in covered):
+        if f.is_file() and f.suffix not in IGNORED and not any(c == f or c in f.parents for c in covered) and not is_extracted_glb_tex(f):
             errors.append(f"not in manifest: {f.relative_to(ASSETS)}")
     (ASSETS / "manifest.json").write_text(json.dumps({"version": 1, "assets": entries}, indent=1, ensure_ascii=False), encoding="utf-8")
 

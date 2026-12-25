@@ -12,6 +12,7 @@ config/custom_user_dir_name="NYC Ride"
 
 [autoload]
 
+World="*res://world/world.gd"
 Smoke="*res://core/dev/smoke.gd"
 
 [display]
@@ -61,4 +62,8 @@ nyc_wetness={
 nyc_snow={
 "type": "float",
 "value": 0.0
+}
+nyc_lightmap={
+"type": "sampler2D",
+"value": ""
 }

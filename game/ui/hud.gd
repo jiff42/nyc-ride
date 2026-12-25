@@ -244,14 +244,21 @@ func _build_ui() -> void:
 	light_pill.visible = false
 
 	_hints_panel = PanelContainer.new()
-	_hints_panel.add_theme_stylebox_override("panel", _pill_style(12, 5, 0.42, 10))
+	_hints_panel.name = "KeyHintsPill"
+	_hints_panel.add_theme_stylebox_override("panel", _pill_style(14, 6, 0.48, 12))
+	_hints_panel.anchor_left = 0.0
+	_hints_panel.anchor_right = 0.0
+	_hints_panel.anchor_top = 1.0
+	_hints_panel.anchor_bottom = 1.0
+	_hints_panel.grow_horizontal = Control.GROW_DIRECTION_END
+	_hints_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hints_panel.offset_left = 20
+	_hints_panel.offset_bottom = -20
 	_hints_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hints_lbl = _make_label("", 12, Color(0.86, 0.91, 0.95, 0.92), false)
-	_hints_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hints_lbl.custom_minimum_size = Vector2(0, 0)
+	_hints_lbl = _make_label("", 12, Color(0.88, 0.92, 0.96, 0.94), false)
+	_hints_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_hints_panel.add_child(_hints_lbl)
-	_hints_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	top_left.add_child(_hints_panel)
+	_root.add_child(_hints_panel)
 
 	# Bottom-right speed / gear / distance pill.
 	var speed_pill := PanelContainer.new()
@@ -321,7 +328,7 @@ func _build_ui() -> void:
 	_toast_panel.anchor_bottom = 1.0
 	_toast_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_toast_panel.offset_bottom = -28
+	_toast_panel.offset_bottom = -64
 	_toast_panel.visible = false
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_lbl = _make_label("", 15, Color(0.95, 0.98, 1.0), false)

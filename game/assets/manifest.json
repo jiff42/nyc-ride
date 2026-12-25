@@ -119,9 +119,9 @@
      "changes": "Joined into Head mesh, weighted to Head bone."
     }
    ],
-   "bytes": 1113812,
+   "bytes": 1114912,
    "tris": [
-    23500
+    23499
    ],
    "size_m": null,
    "group": "riders"
@@ -158,7 +158,7 @@
      "changes": "LOD1 decimated with Head mesh."
     }
    ],
-   "bytes": 417124,
+   "bytes": 417612,
    "tris": [
     7198
    ],
@@ -197,9 +197,9 @@
      "changes": "LOD2 decimated with Head mesh."
     }
    ],
-   "bytes": 163832,
+   "bytes": 164468,
    "tris": [
-    2134
+    2132
    ],
    "size_m": null,
    "group": "riders"

@@ -47,7 +47,7 @@ Areas: `core` (game/core, ui, city, gameplay, tools/build), `world` (game/world,
 - Kerbs must be rideable: chamfered collision, no seams, no invisible walls. The map edge has a visible, plausible barrier.
 - Road graph in `world/data/`, compact binary with a documented loader. Nodes: position, signal flag. Edges: nodes, polyline, width, lane count, one-way direction, bike facility type, surface, class, street name, length. Lane centrelines and crosswalks are included so traffic and pedestrians can use them.
 
-- Global shader parameters, floats 0 to 1: `nyc_night`, `nyc_wetness`, `nyc_snow`. `World` registers them if absent; time and weather code drives them.
+- Global shader parameters: floats 0 to 1 `nyc_night`, `nyc_wetness`, `nyc_snow`; optional `sampler2D` `nyc_lightmap` (baked light/AO map, RGB night glow + A sky AO, with safe default fallback in `World`). `World` registers them if absent; time and weather code drives them.
 
 ## Asset interface
 - Ids, sizes and triangle targets the map needs: `docs/world-asset-list.md`.

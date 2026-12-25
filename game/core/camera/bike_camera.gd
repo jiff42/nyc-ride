@@ -86,6 +86,12 @@ func set_first_person(enabled: bool) -> void:
 	_fp_pitch = 0.0
 	_orbit_yaw = 0.0
 	_apply_rider_visibility()
+	if bike and camera:
+		_snap()
+		if first_person:
+			_update_first_person(0.0, false)
+		else:
+			_update_third_person(1.0, false)
 	view_changed.emit(first_person)
 
 
@@ -179,7 +185,7 @@ func _update_first_person(delta: float, looking_back: bool) -> void:
 	var base_euler := base_xf.basis.get_euler()
 	var lean := bike.render_lean()
 	var view_yaw := base_euler.y + (PI if looking_back else _fp_yaw)
-	var default_pitch := -0.22 if not looking_back else -0.08
+	var default_pitch := -0.32 if not looking_back else -0.08
 	var view_pitch := clampf(default_pitch + base_euler.x * 0.55 + _fp_pitch + _brake_pitch, -0.95, 0.75)
 	var view_roll := -lean * lean_factor
 

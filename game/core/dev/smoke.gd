@@ -6,6 +6,7 @@ extends Node
 var _out := ""
 var _frames := 30
 var _count := 0
+var _start_ms := 0
 
 
 func _ready() -> void:
@@ -16,10 +17,15 @@ func _ready() -> void:
 			_frames = int(arg.get_slice("=", 1))
 	set_process(_out != "")
 	if _out != "":
+		_start_ms = Time.get_ticks_msec()
 		print("smoke: writing to ", _out)
 
 
 func _process(_delta: float) -> void:
+	var w := get_node_or_null("/root/World")
+	if w != null and w.has_method("has_chunks") and w.has_chunks() and w.has_method("is_settled"):
+		if not w.is_settled() and Time.get_ticks_msec() - _start_ms < 60000:
+			return
 	_count += 1
 	if _count < _frames:
 		return

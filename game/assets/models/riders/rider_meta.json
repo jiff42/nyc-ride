@@ -1,6 +1,6 @@
 {
   "rider_default.glb": {
-    "height_m": 1.963,
+    "height_m": 1.814,
     "leg_length_m": 0.802,
     "arm_length_m": 0.481,
     "bones": [
@@ -65,12 +65,12 @@
       "Skin"
     ],
     "head_tris": 7050,
-    "body_tris": 16450,
-    "total_tris": 23500,
-    "bytes": 1113812
+    "body_tris": 16449,
+    "total_tris": 23499,
+    "bytes": 1114912
   },
   "rider_default_lod1.glb": {
-    "height_m": 1.963,
+    "height_m": 1.814,
     "leg_length_m": 0.802,
     "arm_length_m": 0.481,
     "bones": [
@@ -137,10 +137,10 @@
     "head_tris": 2159,
     "body_tris": 5039,
     "total_tris": 7198,
-    "bytes": 417124
+    "bytes": 417612
   },
   "rider_default_lod2.glb": {
-    "height_m": 1.963,
+    "height_m": 1.814,
     "leg_length_m": 0.802,
     "arm_length_m": 0.481,
     "bones": [
@@ -204,9 +204,9 @@
       "Shoes",
       "Skin"
     ],
-    "head_tris": 770,
-    "body_tris": 1364,
-    "total_tris": 2134,
-    "bytes": 163832
+    "head_tris": 767,
+    "body_tris": 1365,
+    "total_tris": 2132,
+    "bytes": 164468
   }
 }

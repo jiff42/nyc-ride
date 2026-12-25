@@ -9,15 +9,15 @@ Rules: `docs/contract.md`, `docs/bike-rig.md`, `docs/world-asset-list.md`, `tool
   - Built repeatably via `tools/assets/riders/build_rider.py` (Blender 4.5.18 + MPFB 2.0.18).
   - Verified assets: MakeHuman System Assets (`CC0`: base, `young_caucasian_male` skin, `eyebrow001`, `high-poly` eyes, `short02` hair, `male_casualsuit05`), `shoes02_ccby` (`CC BY 3.0` by `punkduck`: `punkduck_cycling_shoes`), procedural matte-slate urban helmet (`CC0`, NYC Ride).
   - 52 bones matching `docs/bike-rig.md` Godot Humanoid + fingers; `Head` and `Body` split; 4 materials (`Skin`, `Clothes`, `Shoes`, `Headgear`).
-  - Triangles: **23,500 / 7,199 / 2,134** (budget ≤ 25k / 8k / 2.5k). Size: 1.1 MB / 408 KB / 160 KB.
-  - Visually inspected Cycles renders: rest pose (front 3/4, back 3/4, side — fitted helmet clear of eyes) and 100° hip / 120° knee crouch deformation (`tools/assets/riders/test_deform.py` — no tearing or collapsing).
-  - Trap fixed: `HumanService.create_human(..., feet_on_ground=False)` is required so MPFB base mesh and `game_engine` rig share the hip origin before transforming and grounding together.
+  - Triangles: **23,500 / 7,199 / 2,132** (budget ≤ 25k / 8k / 2.5k). Size: 1.1 MB / 408 KB / 161 KB. Height: `1.814 m` (with helmet).
+  - Visually inspected Cycles renders (rest pose + 100° hip / 120° knee crouch) and Godot in-game close-ups (`01b_side_closeup.png`, `03b_ride_closeup.png`).
+  - Trap fixed: `HumanService.create_human(..., feet_on_ground=False)` is required so MPFB base mesh and `game_engine` rig share the hip origin; **AND** `RigService.refit_existing_armature(armature, basemesh)` must be called **after** `shape_key_remove(all=True, apply_mix=True)` because MPFB initially fits the rig to the un-deformed Basis (~1.695 m) before height macro shape keys are baked (fixing a +18% / ~13.5 cm mesh-to-bone offset).
 - **T1-A2 — City bike (`bike_city.glb`, `_lod1.glb`, `_lod2.glb`)**:
   - Optimized `tools/assets/bikes/bicycle.py` (wheel tessellation, SDF targets, LOD2 box pedal, half-res atlas on LOD1/LOD2).
   - Triangles: **23,674 / 6,036 / 1,870** (budget ≤ 25k / 8k / 2k). 5 materials (`Paint`, `Parts`, `PartsCut`, `Chain`, `ComputerScreen`). Size: 2.2 MB / 727 KB / 575 KB.
-  - Visually inspected Cycles renders (3/4, side, cockpit).
+  - Visually inspected Cycles renders (3/4, side, cockpit) and Godot in-game close-ups.
 - Verification:
-  - `build_manifest.py`: **6 assets, 5.3 MB, 0 errors**.
+  - `build_manifest.py`: **6 assets, 5.3 MB, 0 errors** (updated to strictly recognize Godot-extracted sibling textures `<covered_glb_stem>_*.{png,jpg,jpeg,webp}` when `<covered_glb_stem>.glb.import` exists).
   - `check_godot.sh`: **`loaded { "glb": 6, "jpg": 9, "png": 9 } bad 0`**.
 
 ## Order of next work (Stage 2+)

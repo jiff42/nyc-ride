@@ -18,12 +18,19 @@ Owns `game/core`, `game/ui`, `tools/build`, project settings, merging into **mai
   - `PauseMenu` (`pause_menu.tscn`): `Esc` menu with working resume, recover, camera toggle, auto-shift, key hints, quality preset, FOV/shake/lean sliders, audio sliders, live key rebinding + reset, and quit.
 - Standalone test scene `game/core/tests/course_visual_demo.tscn` wires all Core systems on `TestCourse`.
 
+- **T1-INT (Playable Columbus Circle `v0.1`)**:
+  - `game/core/main.{tscn,gd}` replaces the placeholder box scene with real Columbus Circle (`World` autoload, east-side north-facing spawn, daylight `ProceduralSkyMaterial` + Filmic tonemap + 4-split shadows).
+  - `game/core/dev/smoke.gd` waits for `World.is_settled()` (60 s safety timeout) before taking the smoke screenshot.
+  - Visual polish completed from real gameplay screenshots: bottom-left horizontal key hints bar (`hud.gd`), toast raised above hints, instant camera snap on view toggle (`bike_camera.gd`), tuned riding lean & palm orientation + `Neck` FP eye fallback (`rider_ik.gd`). Measured `IK_CHECK sh_to_grip=0.482 hand_err=0.002 foot_r_err=0.09`.
+  - Native Linux Vulkan 1.4 Mobile gameplay shots (7 PNGs inspected): `draws=39–63` (`157` with pause menu), `prims=426k–597k`, `vram_mb=213.4 MB`.
+  - Windows export: `dist/NYC-Ride-Windows-x64.zip` (**120 MB**). Wine 11 offline Chinese-path smoke test passed under `--rendering-driver opengl3` (`GL_EXIT=0`, `draw_calls=130`, `primitives=589,447`, `video_mem_mb=164.8`, `screenshot.png` inspected). Wine 11 Vulkan (`llvmpipe` + `sse4.1`) exited `1` silently after loading chunks/shaders (no SEH crash, no shader error); needs real Windows Vulkan verification.
+
 ## Half done
-- `game/core/main.tscn` is intentionally still untouched; integration (`T1-INT`) will switch it to the real world.
-- Visual alignment and screenshots with the real `bike_city.glb` and `rider_default.glb` models have not been checked yet (those GLBs live on the `assets` branch).
+- Optional Stage 2 polish: pull FP cockpit view slightly back/down so handlebar, hands, and computer screen frame cleanly at the bottom edge.
+- Real-hardware checks unverified: i5-1135G7 + MX450 2GB FPS, Windows Vulkan launch, real Windows audio listening, 5-min manual ride test.
 
 ## Exact next step
-Wait for/merge `assets` (`bike_city.glb`, `rider_default.glb`, audio) and `world` in `T1-INT`, then visually inspect 1st/3rd person screenshots, fine-tune rider hip/grip/pedal offsets if needed, verify real audio playback, and wire `main.tscn`.
+Support Stage 2 (`T2-W1` Hero Route chunks, `T2-A1` street props + MultiMesh instancing, then Stage 3 day/night + Open-Meteo weather).
 
 ## Commands
 ```
