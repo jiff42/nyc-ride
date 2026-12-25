@@ -7,7 +7,11 @@ static func build() -> Dictionary:
 	g.set_shader_parameter("tex_n", load("res://world/textures/ground_normal.res"))
 	var k := _sh("marks")
 	k.render_priority = 1
-	return {"ground": g, "marks": k, "water": _sh("water")}
+	var f := _sh("facade")
+	f.set_shader_parameter("tex_a", load("res://world/textures/facade_albedo.res"))
+	f.set_shader_parameter("tex_n", load("res://world/textures/facade_normal.res"))
+	f.set_shader_parameter("signs", load("res://world/textures/signs.png"))
+	return {"ground": g, "marks": k, "water": _sh("water"), "shell": f, "shellfar": f, "skyline": _sh("skyline")}
 
 static func _sh(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()

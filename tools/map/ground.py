@@ -252,12 +252,15 @@ class Ground:
         water = {"pos": [], "idx": [], "river": []}
         wn = 0
         for (cl, g) in {(int(cls[i]), int(grp[i])) for i in np.unique(tface[tcore])}:
-            if cl == BUILDING:
-                continue
             sel = tcore & (cls[tface] == cl) & (grp[tface] == g)
             T = tris[sel]
             uq, inv = np.unique(T, return_inverse=True)
             inv = inv.reshape(-1, 3)
+            if cl == BUILDING:
+                # under the walls: collides, never rendered, so ground_height works everywhere
+                hb = F.h(g, P[uq, 0], P[uq, 1])
+                col.append(np.column_stack([P[uq, 0] - x0, hb, P[uq, 1] - z0])[inv].reshape(-1, 3))
+                continue
             if cl == WATER:
                 h = np.zeros(len(uq))
                 for t, fi in zip(inv, tface[sel]):

@@ -1,0 +1,3 @@
+# Built by tools/map. Commit with `git add -f` at milestones only.
+data/chunks/
+textures/*.res

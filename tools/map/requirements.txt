@@ -1,0 +1,9 @@
+# Python 3.12. Versions the pipeline was last run with.
+numpy==2.5.5
+scipy==1.18.1
+shapely==2.2.0
+pyproj==3.8.0
+rasterio==1.5.2
+pillow==13.0.0
+requests==2.34.2
+mapbox_earcut==2.1.0
