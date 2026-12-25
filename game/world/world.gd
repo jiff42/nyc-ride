@@ -44,19 +44,17 @@ func _ready() -> void:
 	_root = Node3D.new()
 	_root.name = "WorldRoot"
 	add_child(_root)
-	# Ensure nyc_lightmap always has a valid white-alpha texture if unset in project.godot
+	# Ensure nyc_lightmap always has a valid default texture without calling editor-only global_shader_parameter_get()
 	if _default_lightmap == null:
-		var cur = RenderingServer.global_shader_parameter_get(&"nyc_lightmap")
-		if cur == null:
-			var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
-			img.fill(Color(0.0, 0.0, 0.0, 1.0))
-			_default_lightmap = ImageTexture.create_from_image(img)
-			RenderingServer.global_shader_parameter_set(&"nyc_lightmap", _default_lightmap)
-	if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(CHUNK_DIR)):
-		for f in ResourceLoader.list_directory(CHUNK_DIR):
-			var p := f.get_basename().split("_")
-			if p.size() == 3 and p[0] == "c" and (f.ends_with(".res") or f.ends_with(".tres")):
-				_have[Vector2i(int(p[1]), int(p[2]))] = CHUNK_DIR + f
+		var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0.0, 0.0, 0.0, 1.0))
+		_default_lightmap = ImageTexture.create_from_image(img)
+		RenderingServer.global_shader_parameter_set(&"nyc_lightmap", _default_lightmap)
+	for f in ResourceLoader.list_directory(CHUNK_DIR):
+		var fn := f.trim_suffix(".remap")
+		var p := fn.get_basename().split("_")
+		if p.size() == 3 and p[0] == "c" and (fn.ends_with(".res") or fn.ends_with(".tres")):
+			_have[Vector2i(int(p[1]), int(p[2]))] = CHUNK_DIR + fn
 	_mats = preload("res://world/materials.gd").build()
 	_road_graph = RoadGraph.load_from("res://world/data/roads.bin")
 
@@ -70,7 +68,12 @@ func coord_of(pos: Vector3) -> Vector2i:
 
 
 func is_ready_at(pos: Vector3) -> bool:
-	return _chunks.has(coord_of(pos))
+	if _focus == null:
+		return true
+	var c := coord_of(pos)
+	if not _have.has(c):
+		return true
+	return _chunks.has(c)
 
 
 func is_settled() -> bool:
@@ -134,12 +137,12 @@ func _attach(c: Vector2i, d: ChunkData) -> void:
 		mi.mesh = m
 		if k == "shell":
 			mi.visibility_range_begin = 0.0
-			mi.visibility_range_end = 360.0
+			mi.visibility_range_end = 520.0
 			mi.visibility_range_end_margin = 20.0
 		elif k == "shellfar":
-			mi.visibility_range_begin = 340.0
+			mi.visibility_range_begin = 500.0
 			mi.visibility_range_begin_margin = 20.0
-			mi.visibility_range_end = 1600.0
+			mi.visibility_range_end = 1800.0
 		elif k == "skyline":
 			mi.visibility_range_end = 6000.0
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

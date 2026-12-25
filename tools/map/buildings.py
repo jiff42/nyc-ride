@@ -181,12 +181,12 @@ def _fallback_box_rings(poly, base, h):
             [[a[0], base, a[1]], [b[0], base, b[1]], [b[0], base + h, b[1]], [a[0], base + h, a[1]]],
             dtype=np.float32,
         )
-        walls.append([(False, quad)])
-    roof_group = [(False, np.column_stack([fp[:, 0], np.full(len(fp), base + h), fp[:, 1]]).astype(np.float32))]
+        walls.append([quad])
+    roof_group = [np.column_stack([fp[:, 0], np.full(len(fp), base + h), fp[:, 1]]).astype(np.float32)]
     for hole in sp.interiors:
         hc = shapely.get_coordinates(hole)[:-1]
         if len(hc) >= 3:
-            roof_group.append((True, np.column_stack([hc[:, 0], np.full(len(hc), base + h), hc[:, 1]]).astype(np.float32)))
+            roof_group.append(np.column_stack([hc[:, 0], np.full(len(hc), base + h), hc[:, 1]]).astype(np.float32))
     roofs.append(roof_group)
     return walls, roofs
 
@@ -260,6 +260,7 @@ def _build_cache():
         seed = (zlib.crc32(p["bin"].encode()) & 0xFFFF) / 65535.0
         retail = float(pl.get("retailarea") or 0) > 200
 
+        is_gml = False
         walls, roofs, top = None, None, base + h
         if raw_rings and near:
             # prep.py stores (kind, is_inner, pts_Nx3)
@@ -273,6 +274,7 @@ def _build_cache():
                     roofs = group_rings(r_seq)
                     if walls:
                         top = top_gml
+                        is_gml = True
                         n_gml += 1
                     else:
                         walls, roofs = None, None
@@ -319,6 +321,7 @@ def _build_cache():
             flags=flags,
             gh=gh,
             near=near,
+            is_gml=is_gml,
             fp_far=fp_far,
             fp_occ=fp_occ,
             tanks=tanks,
@@ -362,7 +365,7 @@ class Buildings:
         self.sky_buckets = data["sky"]
 
     def emit_wall(self, m, ring_group, base, gh, it, col_out):
-        pts3 = [r[1] for r in ring_group]
+        pts3 = ring_group
         n = newell(pts3[0])
         if abs(n[1]) > 0.9:  # near-horizontal strip in wall set: treat as roof
             n = np.array([0.0, 1.0 if n[1] >= 0 else -1.0, 0.0], dtype=np.float64)
@@ -375,10 +378,13 @@ class Buildings:
             t, pts = tri3(pts3, n)
             if len(t) == 0:
                 return
-            ctr = pts.mean(0)
-            if (ctr[0] - it["c"][0]) * n[0] + (ctr[2] - it["c"][1]) * n[2] < 0:
-                n = -n
-                t = orient_cw(pts, t, n)
+            # Only flip fallback footprint prisms via centroid; CityGML walls on L/U/twin towers
+            # legitimately face inward toward courtyards/plazas.
+            if not it.get("is_gml", False):
+                ctr = pts.mean(0)
+                if (ctr[0] - it["c"][0]) * n[0] + (ctr[2] - it["c"][1]) * n[2] < 0:
+                    n = -n
+                    t = orient_cw(pts, t, n)
             tang = np.array([n[2], 0.0, -n[0]], dtype=np.float64)
         if len(t) == 0:
             return
@@ -396,7 +402,7 @@ class Buildings:
         )
 
     def emit_roof(self, m, ring_group, it):
-        pts3 = [r[1] for r in ring_group]
+        pts3 = ring_group
         n = newell(pts3[0])
         if n[1] < 0:
             n = -n
