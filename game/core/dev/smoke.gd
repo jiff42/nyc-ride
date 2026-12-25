@@ -45,7 +45,3 @@ func _process(_delta: float) -> void:
 	file.store_string(JSON.stringify(report, "\t"))
 	file.close()
 	get_tree().quit(0 if shot_error == OK else 1)
-
-
-func _notification(what: int) -> void:
-	print("note ", what, " f", _count)
