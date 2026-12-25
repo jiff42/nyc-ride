@@ -1,7 +1,7 @@
 .godot/
-build/
-dist/
-.cache/
+/build/
+/dist/
+/.cache/
 tools/map/raw/
 tools/assets/raw/
 *.tmp
