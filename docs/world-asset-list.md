@@ -1,0 +1,16 @@
+# Textures and props the map needs
+
+Ids, sizes and triangle targets the map code expects. An asset with the matching id is picked up from `game/assets/manifest.json`.
+
+**Textures.** Seamless PNG: albedo (sRGB, no baked shadows), normal (OpenGL, +Y) and roughness (greyscale), 1024 px. The map pipeline packs them into texture arrays, so all must be the same size. The metres figure is the real-world size one tile covers.
+- Ground: `asphalt_fine` 4 m, `asphalt_worn` 4 m, `asphalt_cracked` 6 m, `concrete_walk` 3 m (plain, no joints: the shader draws the NYC flag joints), `granite_kerb` 1 m, `hex_paver` 2 m (Central Park perimeter), `belgian_block` 2 m, `brick_paver` 2 m, `park_path` 4 m, `grass_lawn` 3 m, `grass_leaves` 3 m, `dirt` 3 m, `schist_rock` 4 m, `wood_deck` 2 m, `gravel` 2 m
+- Facades: `brick_red` 2 m, `brick_brown` 2 m, `brick_buff` 2 m, `brick_white` 2 m, `brownstone` 2 m, `limestone_smooth` 3 m, `limestone_ashlar` 3 m, `granite_polished` 2 m, `concrete_wall` 3 m, `terracotta_glazed` 2 m, `metal_panel` 2 m, `copper_verdigris` 2 m, `shutter_rolldown` 2 m, `roof_tar` 4 m, `roof_gravel` 3 m, `slate_roof` 2 m
+
+**Street props.** GLB, origin on the ground at the centre. LOD0 / LOD1 triangle targets in brackets.
+- Lighting and signals: `lamp_cobra` 9 m (600/80), `lamp_bishop` 8 m twin-arm heritage (1200/120), `lamp_park` 3.6 m Central Park luminaire (800/80), `signal_mast` 6 m pole plus 6 m arm, `signal_head` 1.1 m and `signal_ped` separate so the lamps can switch, `street_sign_pole` 3 m with blank name plates (the map code adds the text)
+- Kerbside: `hydrant` 0.8 m (600/60), `trash_basket` 0.9 m wire (500/60), `mailbox` 1.3 m, `newsbox_row` 1.2 m, `bench_park` 1.8 m (800/100), `bench_bus` 2 m, `bus_shelter` 4.3x1.6x2.6 m, `bike_rack_u` 0.9 m, `bikeshare_dock` 0.6 m unbranded, `parked_bike_a/b` (1500/200), `subway_entrance` 5x2.2 m stair rail with globes, `bollard` 1 m, `jersey_barrier` 3 m, `traffic_cone`, `parking_meter` 1.5 m, `food_cart` 2.5 m, `cafe_set` table and 2 chairs, `planter` 1 m, `scaffold_bay` 2.4x1.5x3 m sidewalk shed bay, `steam_stack` 3 m orange and white, `linknyc_kiosk` 2.9 m unbranded, `tree_guard` 1.5x1 m, `fence_park_iron` 2.4 m bay x 1.2 m, `railing_river` 2.4 m bay x 1.1 m
+- Parked cars: `car_sedan_a/b`, `car_suv_a/b`, `car_van`, `truck_box`, `taxi` (3000/400/60, one shared material, colour by instance)
+- Roofs: `water_tank` 4 m dia x 6 m (500/80), `ac_window` 0.7 m (40), `ac_rooftop` 3x2x2 m (150), `roof_vent` 1 m, `antenna_mast` 8 m. The building generator makes fire escapes, awnings, cornices and stoops.
+- Trees, with per-tree scale and tint: `tree_plane` 16 m, `tree_honeylocust` 12 m, `tree_ginkgo` 11 m, `tree_pear` 9 m, `tree_oak` 15 m, `tree_elm` 18 m (vase shaped, for the Mall), `tree_cherry` 6 m, `tree_conifer` 14 m, `shrub_a/b` 1.2 m. LOD0 at most 4k, LOD1 at most 900, LOD2 a crossed-card impostor at most 12. One leaf and one bark material per species at most.
+
+Placements are stored as (id, position, yaw, scale, colour seed). A simple stand-in is drawn until a model with that id is in the manifest; stand-ins must not ship. Priority for the first slice: `asphalt_worn`, `concrete_walk`, `grass_lawn`, `brick_red`, `limestone_smooth`, `tree_plane`, `tree_elm`, `lamp_cobra`, `lamp_park`, `hydrant`, `bench_park`, parked cars.
