@@ -1,0 +1,107 @@
+{
+ "bike_city": {
+  "wheel_radius_m": 0.34,
+  "crank_length_m": 0.17,
+  "ring_teeth": 42,
+  "cog_teeth": 18,
+  "head_angle_deg": 71,
+  "wheelbase_m": 1.0469,
+  "bb_height_m": 0.28,
+  "chain": {
+   "length_m": 1.3743,
+   "u_repeats": 6.75
+  },
+  "markers_x_forward_up": {
+   "SaddleTop": [
+    0.0,
+    -0.351,
+    0.961
+   ],
+   "GripR": [
+    0.291,
+    0.308,
+    1.022
+   ],
+   "GripL": [
+    -0.291,
+    0.308,
+    1.022
+   ]
+  },
+  "suggested_paint_srgb": [
+   0.2,
+   0.33,
+   0.4
+  ],
+  "tris": 23674,
+  "bytes": 2269996
+ },
+ "bike_city_lod1": {
+  "wheel_radius_m": 0.34,
+  "crank_length_m": 0.17,
+  "ring_teeth": 42,
+  "cog_teeth": 18,
+  "head_angle_deg": 71,
+  "wheelbase_m": 1.0469,
+  "bb_height_m": 0.28,
+  "chain": {},
+  "markers_x_forward_up": {
+   "SaddleTop": [
+    0.0,
+    -0.351,
+    0.961
+   ],
+   "GripR": [
+    0.291,
+    0.308,
+    1.022
+   ],
+   "GripL": [
+    -0.291,
+    0.308,
+    1.022
+   ]
+  },
+  "suggested_paint_srgb": [
+   0.2,
+   0.33,
+   0.4
+  ],
+  "tris": 6036,
+  "bytes": 744236
+ },
+ "bike_city_lod2": {
+  "wheel_radius_m": 0.34,
+  "crank_length_m": 0.17,
+  "ring_teeth": 42,
+  "cog_teeth": 18,
+  "head_angle_deg": 71,
+  "wheelbase_m": 1.0469,
+  "bb_height_m": 0.28,
+  "chain": {},
+  "markers_x_forward_up": {
+   "SaddleTop": [
+    0.0,
+    -0.351,
+    0.961
+   ],
+   "GripR": [
+    0.291,
+    0.308,
+    1.022
+   ],
+   "GripL": [
+    -0.291,
+    0.308,
+    1.022
+   ]
+  },
+  "suggested_paint_srgb": [
+   0.2,
+   0.33,
+   0.4
+  ],
+  "tris": 1870,
+  "bytes": 587964
+ }
+}
