@@ -16,7 +16,7 @@ rm -rf "$RUN"; mkdir -p "$GAME" "$OUT"
 unzip -q "$ZIP" -d "$GAME"
 [[ -d "$WINEPREFIX" ]] || { mkdir -p "$WINEPREFIX"; xvfb-run -a wineboot -i >/dev/null 2>&1; }
 cd "$GAME/NYC Ride"
-NET=(); unshare -rn true 2>/dev/null && [[ "${SMOKE_ONLINE:-0}" == 0 ]] && NET=(unshare -rn)
+NET=(); unshare -Un --map-current-user true 2>/dev/null && [[ "${SMOKE_ONLINE:-0}" == 0 ]] && NET=(unshare -Un --map-current-user)
 "${NET[@]}" timeout "${SMOKE_TIMEOUT:-300}" xvfb-run -a -s "-screen 0 1280x720x24" \
   wine "./NYC Ride.exe" --resolution "${SMOKE_RES:-1280x720}" "$@" -- --smoke-out="Z:$OUT" --smoke-frames="${SMOKE_FRAMES:-40}" \
   >"$RUN/run.log" 2>&1 || { echo "exe failed"; tail -30 "$RUN/run.log"; exit 1; }
