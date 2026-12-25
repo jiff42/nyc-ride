@@ -5,3 +5,6 @@ dist/
 tools/map/raw/
 tools/assets/raw/
 *.tmp
+__pycache__/
+*.blend1
+previews/
