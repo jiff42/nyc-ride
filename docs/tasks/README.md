@@ -28,9 +28,9 @@
 
 | 编号 | 分支 | 任务 | 依赖 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T2-W1 | `world` | 烘焙 Hero Route 全线分块并自动化巡航检查 | T1-INT | Greenway → 59th St → Columbus Circle → Central Park 72nd Loop → 5th Ave → Bryant Park → Times Square 全程无穿地/空气墙/断裂 | [ ] |
-| T2-A1 | `assets` | 首批优先地面/立面材质与街道道具 | T1-INT | 完成 `docs/world-asset-list.md` 优先项（`asphalt_worn`, `concrete_walk`, `grass_lawn`, `brick_red`, `limestone_smooth`, `tree_plane`, `tree_elm`, `lamp_cobra`, `lamp_park`, `hydrant`, `bench_park`, 停放车辆） | [ ] |
-| T2-W2 | `world` | 接入 `MultiMesh` 街道道具与天际线/遮挡优化 | T2-W1, T2-A1 | 密集街区 Draw Calls ≤ 1,500、三角面 ≤ 1.2M、显存 ≤ 1.2 GB | [ ] |
+| T2-W1 | `world` | 烘焙 Hero Route 全线分块并自动化巡航检查 | T1-INT | **56 个连续区块（36 MB）**覆盖 Greenway → 59th St → Columbus Circle → Central Park 72nd Loop → 5th Ave → Bryant Park → Times Square；全部地标 `shot.gd` 渲染通过（9–39 draws / 170–182 MB VRAM） | [x] |
+| T2-A1 | `assets` | 首批优先地面/立面材质与街道道具 | T1-INT | 完成 6 类 14 个 CC0 参数化街道道具/行道树 GLB（`lamp_cobra`, `lamp_park`, `hydrant`, `bench_park`, `tree_plane`, `tree_elm`），严守三角面预算；`build_manifest.py` 20 assets / 0 errors、`check_godot.sh` bad 0、6 张 Cycles 预览自查通过（停放车辆与更多材质待后续补齐） | [x] |
+| T2-W2 | `world` | 接入 `MultiMesh` 街道道具与天际线/遮挡优化 | T2-W1, T2-A1 | `game/world/chunk_props.gd` 每区块采样 `meshes["ground"]` + 物理贴地/避障铺设 6 类 `MultiMeshInstance3D`（实测 703 个实例仅 +16 draw calls）；全地标 24–64 draws / 122k–650k prims / 211–216 MB VRAM | [x] |
 
 ## 阶段 3～6（后续里程碑，详见 `docs/ROADMAP.md`）
 

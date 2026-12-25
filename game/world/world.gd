@@ -176,6 +176,7 @@ func _attach(c: Vector2i, d: ChunkData) -> void:
 		n.add_child(occ)
 	_root.add_child(n)
 	_chunks[c] = {node = n, data = d}
+	ChunkProps.populate(n, c, d)
 	chunk_loaded.emit(c)
 
 

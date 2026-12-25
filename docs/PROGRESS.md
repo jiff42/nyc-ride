@@ -1,6 +1,6 @@
 # NYC Ride 开发进度日志（断点恢复文件）
 
-最后更新：2026-12-25（**阶段 1 `v0.1-playable` 已完成并合入 `main`**，即将推进阶段 2）
+最后更新：2026-12-25（**阶段 1 `good-v0.1-playable` 与阶段 2 核心 `good-v0.2-hero-props` 均已完成**）
 
 ## 1. 环境状态（已实测）
 
@@ -13,42 +13,36 @@
 - MakeHuman 合法资产包缓存：`~/cache/nyc-ride/mh/`；Poly Haven HDRI：`~/cache/nyc-ride/ph/street.hdr`
 - 地图原始数据与中间缓存：`~/cache/nyc-ride/map/` 与 `~/cache/nyc-ride/map_build/`
 
-## 2. 已完成并验证（阶段 0 + 阶段 1）
+## 2. 已完成并验证（阶段 0 + 阶段 1 + 阶段 2 核心）
 
 - **T0-1 & T0-2**：环境搭建、基线复验、公共文档与 `world`/`assets`/`core` 独立 worktree 同步完成。
-- **T1-W1 & T1-W2（`world` 分支 `e797c5e`）**：
-  - 修复 `tools/map/buildings.py` 与 `chunks.py` 性能及崩溃 Bug（`buildings.pkl` 缓存构建 `17.88s`、工作进程加载 `1.42s`、9 个 Columbus Circle 区块生成 `63.39s`）。
-  - 烘焙 `game/world/data/chunks/c_{-1..1}_{-1..1}.res`（6.3 MB，最大 877 KB）及 4 个 S3TC 纹理数组（共 ~60 MB，单文件最大 22 MB `< 50 MB`）。
-  - 修复 `world.gd` `.pck` 导出兼容扫描（`ResourceLoader.list_directory()`）及 `facade.gdshader` 编译/法线/背面剔除问题。
-  - Columbus Circle 日间/黄昏实渲（0 报错）：20–48 draws、426k–683k prims、179 MB VRAM。
-- **T1-A1 & T1-A2（`assets` 分支 `b71695f`，并在 `T1-INT` 修复骑手骨骼对齐）**：
-  - `bike_city.glb` (+ LOD1/2)：23,674 / 6,036 / 1,870 三角面（≤ 25k/8k/2k），5 材质。
-  - `rider_default.glb` (+ LOD1/2)：23,500 / 7,199 / 2,132 三角面（≤ 25k/8k/2.5k），4 材质，52 骨骼；CC0 MPFB + CC BY 3.0 骑行鞋 + 程序化头盔。
-  - **关键修复**：`build_rider.py` 烘焙身高形态键后补调 `RigService.refit_existing_armature()` 并将身高设为 `0.55`（头顶 `2.011 m → 1.814 m`，`LeftUpperArm` 比值 `1.091 → 1.005`，`LeftHand` 比值 `1.130 → 1.040`）。
-  - `build_manifest.py`：`6 assets, 5.3 MB, 0 errors`；`check_godot.sh`：`loaded { "glb": 6, "jpg": 9, "png": 9 } bad 0`。
-- **T1-C1 / T1-C2 / T1-C3（`core` 分支 `35cf810`）**：
-  - `bike_visual.gd`、`rider_ik.gd`（实测 `IK_CHECK sh_to_grip=0.482 hand_err=0.002 foot_r_err=0.09`）、`bike_camera.gd`（切换即时对齐）、`settings.gd`、`bike_audio.gd`、`hud.{gd,tscn}`（左下横向按键提示，toast 上移避免遮挡）、`pause_menu.{gd,tscn}`。
-- **T1-INT（`integrate/v0.1-playable` → `main`, 标签 `good-v0.1-playable`）**：
-  - 三线零冲突合并；注册 `World` autoload 与 `nyc_lightmap` 全局参数（同步写入 `docs/contract.md`）；`smoke.gd` 等待 `World.is_settled()`；`main.tscn`/`main.gd` 接入真实 Columbus Circle（东侧朝北出生）。
-  - 全量检查：`godot --import` 0 错误、`ride_tests.tscn` `RIDE TESTS: 0 failed`（63/63）、`build_manifest.py` 0 错误、`check_godot.sh` `bad 0`。
-  - 原生 Linux Vulkan 1.4 Mobile 实机截图（7 张全检）：`draws=39–63`（暂停菜单 `157`）、`prims=426k–597k`、`vram_mb=213.4 MB`，全部远低于 Medium 预算。
-  - Windows 导出：`tools/build/build_windows.sh` 成功生成 `dist/NYC-Ride-Windows-x64.zip`（**120 MB**，`< 1 GB`），导入/导出 0 错误。
-  - Wine 11 离线中文路径冒烟测试（`我的 游戏`）：
-    - **OpenGL3 兼容模式（`--rendering-driver opengl3`）通过**：`GL_EXIT=0`、`Windows`、`WASAPI`、`draw_calls=130`、`primitives=589,447`、`video_mem_mb=164.8`，`screenshot.png` 已人工查看正常。
-    - **Vulkan 模式在 Wine 11（`llvmpipe` + `sse4.1`）下**：加载完 `.pck` 区块与着色器后退出码 `1`（无 SEH 崩溃、无着色器报错，疑似 `winevulkan`+`llvmpipe` 兼容性问题）。原生 Linux Vulkan Mobile 已验证正常，**真实 Windows Vulkan 待实机确认**。
+- **阶段 1（`good-v0.1-playable`, `main` `3d47daf`）**：
+  - `T1-W1` / `T1-W2`：修复 `buildings.py`/`chunks.py` 性能与崩溃 Bug，烘焙 Columbus Circle 3×3 区块 + 4 个 S3TC 纹理数组，补齐 `.pck`-safe `World` autoload 与 `RoadGraph`。
+  - `T1-A1` / `T1-A2`：`bike_city.glb`（23,674 / 6,036 / 1,870 三角面）与 `rider_default.glb`（23,500 / 7,199 / 2,132 三角面，身高 `1.814 m`，`build_rider.py` 在烘焙形态键后补调 `RigService.refit_existing_armature()` 修复 18% 网格-骨骼偏移）。
+  - `T1-C1` / `T1-C2` / `T1-C3` / `T1-INT`：`bike_visual.gd`、`rider_ik.gd`（`IK_CHECK sh_to_grip=0.482 hand_err=0.002 foot_r_err=0.09`）、`bike_camera.gd`、`settings.gd`、`bike_audio.gd`、中文 `hud`/`pause_menu`、真实 Columbus Circle `main.{tscn,gd}`。
+  - 验证：`ride_tests.tscn` `RIDE TESTS: 0 failed`（63/63）；原生 Linux Vulkan 1.4 Mobile 截图全检（39–63 draws / 426k–597k prims / 213 MB VRAM）；Windows ZIP 120 MB，Wine 11 OpenGL3 兼容模式离线中文路径冒烟通过（`GL_EXIT=0`, 130 draws, 589k prims, 165 MB VRAM）。
+- **阶段 2 核心（`good-v0.2-hero-props`）**：
+  - **`T2-W1`（`world` `00a03cb`）**：烘焙 **56 个连续 Hero Route 区块（36 MB，最大单块 1,018 KB）**，覆盖 Hudson River Greenway 59th → 59th St → Columbus Circle → Central Park South & 72nd Loop（含湖泊水面）→ Fifth Ave / Rockefeller → Bryant Park → Times Square；扩展 `World.LANDMARKS` 至 8 个地标。
+  - **`T2-A1`（`assets` `6930aa6`）**：纯 `numpy` + Blender 4.5 参数化生成 6 类共 **14 个 CC0 街道道具与行道树 GLB**（全部严守预算）：`lamp_cobra` (212/62)、`lamp_park` (330/78)、`hydrant` (256/60)、`bench_park` (312/48)、`tree_plane` (586/185/4)、`tree_elm` (762/185/4)。`build_manifest.py` 20 assets / 5.9 MB / 0 errors，`check_godot.sh models/props` `bad 0`，6 张 Cycles 预览人工验收通过。
+  - **`T2-W2`（`integrate/v0.2-hero-props`）**：新增 `game/world/chunk_props.gd` 每区块确定性 `MultiMeshInstance3D` 铺设（直接采样 `ChunkData.meshes["ground"]` 顶点色与法线 + Jolt 物理贴地/建筑避障），实测加载区 **703 个真实道具与树木实例**（`lamp_cobra` 157, `lamp_park` 103, `hydrant` 61, `bench_park` 71, `tree_plane` 134, `tree_elm` 177）仅增加 ~16 Draw Calls：
+    - `Columbus Circle`：`64` draws, `650,007` prims, `216.3 MB` VRAM
+    - `Central Park 72nd`：`44` draws, `310,936` prims, `212.7 MB` VRAM
+    - `Times Square`：`29` draws, `211,917` prims, `214.5 MB` VRAM
+    - `Bryant Park`：`43` draws, `240,638` prims, `215.5 MB` VRAM
+    - `Hudson River Greenway`：`24` draws, `121,771` prims, `210.6 MB` VRAM
+    - 5 张实机地标截图全部经 `view_file` 人工核验通过（树影斑驳、无透明方框、无浮空/陷地）。
 
 ## 3. 已知待打磨与未验证项
 
 - **未验证（云端无硬件）**：
   - Intel i5-1135G7 + NVIDIA GeForce MX450 2GB + Windows 10/11 上的 720p/900p/1080p 真实帧率。
-  - Windows 实机 Vulkan 驱动启动验证（因 Wine 11 `llvmpipe` Vulkan 返回 1）。
+  - Windows 实机 Vulkan 驱动启动验证（Wine 11 `llvmpipe` Vulkan 退出码 `1`，无 SEH/着色器错误，原生 Linux Vulkan 与 Wine 11 OpenGL3 均正常）。
   - 真实音频听感与五分钟手工试骑手感。
-- **阶段 2 视觉打磨清单**：
-  - 第一人称机位略微后移/下俯，使车把、双手与码表出现在画面底部 15%。
-  - 底层商铺招牌条带在近景偏窄/偏杂；圆环东侧路面有一块矩形灰色表面补丁。
-  - 柏油路面纵向磨损条纹对比度偏高，后续适当柔和。
+- **后续打磨清单**：
+  - 第一人称机位略微后移/下俯露出车把与码表；底层商铺招牌条带与圆环东侧灰色小补丁优化；柏油纵向磨损对比度柔和；`rockefeller_plaza` 地标坐标贴合 Fifth Ave 路面。
 
-## 4. 正在进行 / 下一步（阶段 2）
+## 4. 下一步（阶段 2 收尾 → 阶段 3）
 
-1. **T2-W1（`world`）**：计算并烘焙 Hero Route 沿线分块（Hudson River Greenway → 59th St → Columbus Circle → Central Park 72nd Loop → 5th Ave → Bryant Park → Times Square），逐个地标渲染截图自查。
-2. **T2-A1（`assets`）**：制作并登记 `docs/world-asset-list.md` 优先街道道具（`lamp_cobra`、`lamp_park`、`hydrant`、`bench_park`、`tree_plane`、`tree_elm`）。
+1. **T2-A2**：补充停放车辆（`car_sedan_a`, `taxi`）与更多街边道具（`trash_basket`, `signal_mast`, `street_sign_pole`）及真实骑行录音素材。
+2. **阶段 3**：真实 `America/New_York` 昼夜循环 + Open-Meteo 异步真实天气（离线降级）、湿滑路面反光、路灯夜间发光与窗灯。
+3. **阶段 4/5**：基于 `roads.bin` 的本地交通/行人/红绿灯、可缩放地图与导航、任务与多车型外观。

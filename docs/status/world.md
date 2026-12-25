@@ -21,5 +21,10 @@ Everything under `tools/map` (pipeline) and `game/world` (runtime) belongs to th
 - Asphalt longitudinal wear contrast is slightly strong in bright sun.
 - `rockefeller_plaza` landmark coordinate sits near a building block edge; snap to exact Fifth Ave `RoadGraph` carriageway point during `T2-W2` integration.
 
+- **T2-W2 (`game/world/chunk_props.gd`, `MultiMeshInstance3D` instancing)**:
+  - Samples `ChunkData.meshes["ground"]` triangle centroids + vertex material IDs (`0/1/12` road, `3/4/7` sidewalk, `5` park path, `6` grass) and validates exact ground snap & building clearance via Jolt raycasts (no chunk re-bake required).
+  - Live loaded-zone counts verified at Columbus Circle: **703 instances** (`lamp_cobra` 157, `lamp_park` 103, `hydrant` 61, `bench_park` 71, `tree_plane` 134, `tree_elm` 177) adding only ~16 draw calls.
+  - Landmark verification shots inspected via `view_file` (0 errors, alpha-scissor foliage casting crisp dappled shadows): Columbus Circle `64` draws / `650k` prims / `216.3 MB`; Central Park `44` / `311k` / `212.7 MB`; Times Square `29` / `212k` / `214.5 MB`; Bryant Park `43` / `241k` / `215.5 MB`; Greenway `24` / `122k` / `210.6 MB`.
+
 ## Exact next step
-- **T2-W2**: Implement `game/world/chunk_props.gd` (`MultiMeshInstance3D` per-chunk street furniture & tree instancer) once `T2-A1` props land on `assets`.
+- Add parked cars & traffic signal poles (`T2-A2`) to `ChunkProps`, polish retail sign strip / east-circle grey patch / `rockefeller_plaza` road snap, then move into Stage 3 day/night & weather.
