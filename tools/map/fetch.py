@@ -14,7 +14,11 @@ from common import CACHE, FETCH_BOX, SKYLINE_BOX
 
 UA = {"User-Agent": "nyc-ride-map-pipeline/1.0"}
 SODA = "https://data.cityofnewyork.us/resource/{}.geojson"
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+OVERPASS = [
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+]
 
 # name -> (dataset id, geometry column)
 NYC = {
@@ -92,7 +96,7 @@ def stream(url, path):
 def overpass(name, q):
     for i in range(6):
         try:
-            r = requests.post(OVERPASS[i % 2], data={"data": q}, headers=UA, timeout=600)
+            r = requests.post(OVERPASS[i % len(OVERPASS)], data={"data": q}, headers=UA, timeout=600)
             if r.status_code == 200 and "elements" in r.text[:2000]:
                 (CACHE / f"{name}.json").write_text(r.text)
                 print(name, len(r.json()["elements"]))

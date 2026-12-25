@@ -108,19 +108,24 @@ W = {}
 
 
 def init():
+    t0 = time.time()
     W["ground"] = Ground()
+    t1 = time.time()
     with open(BUILD / "roads.pkl", "rb") as f:
         W["marks"] = Marks(pickle.load(f)["marks"])
+    t2 = time.time()
     try:
         from buildings import Buildings
         W["bld"] = Buildings()
     except ImportError:
         pass
+    t3 = time.time()
     try:
         from props import Props
         W["props"] = Props()
     except ImportError:
         pass
+    print(f"init: ground={t1-t0:.2f}s marks={t2-t1:.2f}s bld={t3-t2:.2f}s", flush=True)
 
 
 def one(c):
@@ -128,6 +133,7 @@ def one(c):
     t = time.time()
     x0, z0 = cx * CHUNK, cz * CHUNK
     r = W["ground"].build(cx, cz)
+    tg = time.time()
     S = []
     if "pos" in r:
         m = r["mat"].astype(np.float32)
@@ -138,15 +144,17 @@ def one(c):
     mk = W["marks"].drape(r["rtri"], x0, z0)
     if mk:
         S.append(mk)
+    tm = time.time()
     extra = {"cx": cx, "cz": cz, "_arrays": {}}
     if "col" in r:
         extra["_arrays"]["col"] = (r["col"], "<f4")
     if "bld" in W:
         W["bld"].add(cx, cz, S, extra)
+    tb = time.time()
     if "props" in W:
         W["props"].add(cx, cz, S, extra)
     write_pack(RAW / f"c_{cx}_{cz}.bin", S, extra)
-    return c, {s["name"]: len(s["idx"]) for s in S}, round(time.time() - t, 1)
+    return c, {s["name"]: len(s["idx"]) for s in S}, f"g={tg-t:.2f}s m={tm-tg:.2f}s b={tb-tm:.2f}s tot={time.time()-t:.2f}s"
 
 
 def all_chunks():
@@ -161,9 +169,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="space separated cx,cz pairs in one string")
     ap.add_argument("-j", type=int, default=3)
+    ap.add_argument("--rebuild-buildings", action="store_true")
     a = ap.parse_args()
     cs = [tuple(map(int, s.split(","))) for s in a.only.split()] if a.only else all_chunks()
     t = time.time()
+    try:
+        from buildings import Buildings
+        Buildings(rebuild=a.rebuild_buildings)
+    except ImportError:
+        pass
     if len(cs) < 3 or a.j == 1:
         init()
         it = map(one, cs)
@@ -173,4 +187,4 @@ if __name__ == "__main__":
         with mp.Pool(a.j, init) as p:
             for r in p.imap_unordered(one, cs):
                 print(*r, flush=True)
-    print(len(cs), "chunks", round(time.time() - t), "s")
+    print(len(cs), "chunks", round(time.time() - t, 2), "s")
