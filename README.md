@@ -7,3 +7,4 @@
 - 想接着开发（人或 AI）：先读 [AGENTS.md](AGENTS.md)
 - 完整需求：[docs/brief.md](docs/brief.md)
 - 技术约定：[docs/contract.md](docs/contract.md)
+- 换一个 AI 接着做，给项目主人的说明：[docs/HANDOVER.md](docs/HANDOVER.md)
