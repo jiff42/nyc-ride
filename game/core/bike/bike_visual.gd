@@ -327,10 +327,10 @@ func _setup_lights() -> void:
 	if rear:
 		_rear_light = OmniLight3D.new()
 		_rear_light.name = "BikeRearOmni"
-		_rear_light.light_color = Color(1.0, 0.16, 0.10)
-		_rear_light.light_energy = 0.9
-		_rear_light.omni_range = 3.6
-		_rear_light.omni_attenuation = 1.8
+		_rear_light.light_color = Color(1.0, 0.14, 0.08)
+		_rear_light.light_energy = 0.32
+		_rear_light.omni_range = 1.6
+		_rear_light.omni_attenuation = 2.2
 		_rear_light.shadow_enabled = false
 		rear.add_child(_rear_light)
 		_collect_emissive_materials(rear, _rear_emissive_mats, Color(1.0, 0.12, 0.08))

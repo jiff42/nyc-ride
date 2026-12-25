@@ -32,9 +32,15 @@
 | T2-A1 | `assets` | 首批优先地面/立面材质与街道道具 | T1-INT | 完成 6 类 14 个 CC0 参数化街道道具/行道树 GLB（`lamp_cobra`, `lamp_park`, `hydrant`, `bench_park`, `tree_plane`, `tree_elm`），严守三角面预算；`build_manifest.py` 20 assets / 0 errors、`check_godot.sh` bad 0、6 张 Cycles 预览自查通过（停放车辆与更多材质待后续补齐） | [x] |
 | T2-W2 | `world` | 接入 `MultiMesh` 街道道具与天际线/遮挡优化 | T2-W1, T2-A1 | `game/world/chunk_props.gd` 每区块采样 `meshes["ground"]` + 物理贴地/避障铺设 6 类 `MultiMeshInstance3D`（实测 703 个实例仅 +16 draw calls）；全地标 24–64 draws / 122k–650k prims / 211–216 MB VRAM | [x] |
 
-## 阶段 3～6（后续里程碑，详见 `docs/ROADMAP.md`）
+## 阶段 3：昼夜循环、真实天气与地标传送（核心已完成，`good-v0.3-weather-time`）
 
-- 阶段 3：昼夜循环（真实 `America/New_York` 时间）、Open-Meteo 异步真实天气与离线降级、湿滑路面反光与灯光
+| 编号 | 分支 | 任务 | 依赖 | 验收标准 | 状态 |
+|---|---|---|---|---|---|
+| T3-C1 | `integrate/v0.3-weather-time` -> `main` | 纽约实时昼夜、天气系统与地标传送 | T2-W2 | `SkyWeather`（离线 `America/New_York` 夏令时、Open-Meteo 异步+缓存离线降级、雨雪粒子、车灯夜间自动开关）、`Weather` 全局着色器同步、HUD `时间 · 天气` 胶囊、暂停菜单「纽约世界」传送/时间/天气即时预览；5 张多时段/多天气 Vulkan Mobile 截图通过（56–74 draws / 164 暂停，408k–661k prims，217.5–226.1 MB VRAM） | [x] |
+
+## 阶段 4～6（后续里程碑，详见 `docs/ROADMAP.md`）
+
+- 阶段 2 扩展（T2-A2）：补充停放车辆（`car_sedan_a`, `taxi`）与更多街边道具及真实骑行录音素材
 - 阶段 4：本地交通、行人、红绿灯、NYC DOT 公开速度映射、真实录音素材替换与空间环境音
 - 阶段 5：可缩放地图、路网导航与偏航重算、可选任务（配送/计时/打卡/风景/比赛）、主菜单、存档与多车型外观
 - 阶段 6：MX450 专项性能调优、长跑泄漏测试、最终双压缩包与交付文档

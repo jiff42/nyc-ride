@@ -25,12 +25,18 @@ Owns `game/core`, `game/ui`, `tools/build`, project settings, merging into **mai
   - Native Linux Vulkan 1.4 Mobile gameplay shots (7 PNGs inspected): `draws=39–63` (`157` with pause menu), `prims=426k–597k`, `vram_mb=213.4 MB`.
   - Windows export: `dist/NYC-Ride-Windows-x64.zip` (**120 MB**). Wine 11 offline Chinese-path smoke test passed under `--rendering-driver opengl3` (`GL_EXIT=0`, `draw_calls=130`, `primitives=589,447`, `video_mem_mb=164.8`, `screenshot.png` inspected). Wine 11 Vulkan (`llvmpipe` + `sse4.1`) exited `1` silently after loading chunks/shaders (no SEH crash, no shader error); needs real Windows Vulkan verification.
 
+- **T3-C1 / `v0.3-weather-time` (`game/city/sky_weather.gd`, `game/core/weather.gd`, `game/core/main.gd`, `game/core/bike/bike_visual.gd`, `game/ui/hud.gd`, `game/ui/pause_menu.gd`)**:
+  - `SkyWeather`: offline `America/New_York` DST clock, 5 time presets + manual hour slider, 6 weather presets (晴/多云/小雨/雾天/小雪/纽约实时天气), async Open-Meteo `HTTPRequest` (4 s timeout, `user://weather_cache.json`, silent offline fallback), refined `GPUParticles3D` rain (`0.008×0.55`, alpha `0.30`) and snow particles, readable urban night sky/ambient (`0.62`)/moonlight (`0.34`), and automatic bike headlight ON at dusk/night (`night > 0.45`) and OFF in daytime (`night < 0.25`).
+  - `BikeVisual`: softened `LightRear` `OmniLight3D` (`energy=0.32`, `omni_range=1.6`, `attenuation=2.2`) to prevent bright red ground wash.
+  - `RideHUD` & `PauseMenu`: compact top-left `时间 · 天气` pill (refreshed every 0.5 s); 940×610 pause card with scrollable left column adding **地点传送** (8 landmarks via `Main.teleport_to_landmark()`), **时间**, **手动时刻**, and **天气** (instant preview).
+  - Verified: `ride_tests.tscn` `0 failed` (63/63), `build_manifest.py` `20 assets, 5.9 MB, 0 errors`, `check_godot.sh` `bad 0`, 5 Vulkan 1.4 Mobile screenshots inspected (`draws=56–74` / `164` pause, `prims=408k–661k`, `vram_mb=217.5–226.1 MB`).
+
 ## Half done
-- Optional Stage 2 polish: pull FP cockpit view slightly back/down so handlebar, hands, and computer screen frame cleanly at the bottom edge.
+- Optional polish: pull FP cockpit view slightly back/down so handlebar, hands, and computer screen frame cleanly at the bottom edge; retail sign strip & east Columbus Circle grey patch polish.
 - Real-hardware checks unverified: i5-1135G7 + MX450 2GB FPS, Windows Vulkan launch, real Windows audio listening, 5-min manual ride test.
 
 ## Exact next step
-Support Stage 2 (`T2-W1` Hero Route chunks, `T2-A1` street props + MultiMesh instancing, then Stage 3 day/night + Open-Meteo weather).
+Expand props/vehicles (`T2-A2`) and real bike audio recordings, then Stage 4 local traffic/pedestrians/signals based on `roads.bin`.
 
 ## Commands
 ```

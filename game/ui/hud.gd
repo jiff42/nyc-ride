@@ -21,6 +21,7 @@ const SURFACE_NAMES := {
 
 var bike: Bike
 var bike_camera: BikeCamera
+var sky_weather: SkyWeather
 
 var _font_reg: Font
 var _font_bold: Font
@@ -29,6 +30,7 @@ var _speed_lbl: Label
 var _gear_lbl: Label
 var _dist_lbl: Label
 var _mode_lbl: Label
+var _env_lbl: Label
 var _light_badge: Label
 var _hints_panel: PanelContainer
 var _hints_lbl: Label
@@ -41,6 +43,7 @@ var _hud_visible := true
 var _diag_visible := false
 var _toast_timer := 0.0
 var _diag_timer := 0.0
+var _env_timer := 0.0
 var _last_settings_version := -1
 
 
@@ -52,6 +55,7 @@ func _ready() -> void:
 	_build_ui()
 	_refresh_hints()
 	_refresh_camera_label()
+	_refresh_env_label()
 
 
 func setup(target_bike: Bike, target_camera: BikeCamera = null) -> void:
@@ -66,6 +70,12 @@ func setup(target_bike: Bike, target_camera: BikeCamera = null) -> void:
 	if bike and not bike.recovered.is_connected(_on_recovered):
 		bike.recovered.connect(_on_recovered)
 	_refresh_camera_label()
+
+
+func set_sky_weather(sw: SkyWeather) -> void:
+	sky_weather = sw
+	_env_timer = 0.0
+	_refresh_env_label()
 
 
 func show_toast(text: String, duration := 1.8) -> void:
@@ -112,6 +122,11 @@ func _process(delta: float) -> void:
 		elif _toast_timer < 0.4:
 			_toast_panel.modulate.a = _toast_timer / 0.4
 
+	_env_timer -= delta
+	if _env_timer <= 0.0:
+		_env_timer = 0.5
+		_refresh_env_label()
+
 	if bike == null:
 		return
 
@@ -126,6 +141,15 @@ func _process(delta: float) -> void:
 		if _diag_timer <= 0.0:
 			_diag_timer = 0.25
 			_update_diagnostics()
+
+
+func _refresh_env_label() -> void:
+	if _env_lbl == null:
+		return
+	if sky_weather != null:
+		_env_lbl.text = "%s · %s" % [sky_weather.formatted_time(), sky_weather.weather_name()]
+	else:
+		_env_lbl.text = "10:30 · %s" % Weather.label
 
 
 func _refresh_camera_label() -> void:
@@ -228,6 +252,13 @@ func _build_ui() -> void:
 	_mode_lbl = _make_label("第三人称", 15, Color(0.94, 0.97, 1.0), true)
 	mode_pill.add_child(_mode_lbl)
 	mode_row.add_child(mode_pill)
+
+	var env_pill := PanelContainer.new()
+	env_pill.add_theme_stylebox_override("panel", _pill_style(13, 6, 0.52, 12))
+	env_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_env_lbl = _make_label("10:30 · 晴天", 14, Color(0.86, 0.94, 1.0), false)
+	env_pill.add_child(_env_lbl)
+	mode_row.add_child(env_pill)
 
 	var light_pill := PanelContainer.new()
 	light_pill.add_theme_stylebox_override("panel", _pill_style(12, 6, 0.58, 12))

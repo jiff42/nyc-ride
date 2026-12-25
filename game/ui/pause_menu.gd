@@ -9,6 +9,8 @@ const FONT_BOLD_PATH := "res://ui/fonts/NotoSansSC-Bold.otf"
 var bike: Bike
 var bike_camera: BikeCamera
 var sun: DirectionalLight3D
+var sky_weather: SkyWeather
+var main_scene: Node
 
 var _font_reg: Font
 var _font_bold: Font
@@ -19,6 +21,11 @@ var _binding_buttons := {}
 var _rebind_hint_lbl: Label
 
 var _view_btn: Button
+var _landmark_opt: OptionButton
+var _time_opt: OptionButton
+var _hour_slider: HSlider
+var _hour_val: Label
+var _weather_opt: OptionButton
 var _auto_shift_chk: CheckButton
 var _hints_chk: CheckButton
 var _quality_opt: OptionButton
@@ -34,6 +41,7 @@ var _bike_vol_slider: HSlider
 var _bike_vol_val: Label
 var _amb_vol_slider: HSlider
 var _amb_vol_val: Label
+var _landmarks_cache: Array = []
 
 
 func _ready() -> void:
@@ -44,6 +52,8 @@ func _ready() -> void:
 	_font_bold = ResourceLoader.load(FONT_BOLD_PATH) if ResourceLoader.exists(FONT_BOLD_PATH) else null
 	_build_ui()
 	_sync_from_settings()
+	_populate_landmarks()
+	_sync_world_controls()
 	_backdrop.visible = false
 
 
@@ -55,6 +65,14 @@ func setup(target_bike: Bike, target_camera: BikeCamera = null, target_sun: Dire
 		bike.dynamics.auto_shift = Settings.auto_shift
 	Settings.apply_quality(get_viewport(), sun, bike_camera.camera if bike_camera else null)
 	_sync_from_settings()
+
+
+func set_world_controls(sw: SkyWeather, main_node: Node) -> void:
+	sky_weather = sw
+	main_scene = main_node
+	if is_inside_tree():
+		_populate_landmarks()
+		_sync_world_controls()
 
 
 func is_open() -> bool:
@@ -72,7 +90,10 @@ func set_open(open: bool) -> void:
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
 	if open:
+		if _landmarks_cache.is_empty():
+			_populate_landmarks()
 		_sync_from_settings()
+		_sync_world_controls()
 
 
 func _input(event: InputEvent) -> void:
@@ -132,6 +153,27 @@ func _sync_from_settings() -> void:
 	var fp := bike_camera.first_person if bike_camera else Settings.first_person
 	_view_btn.text = "切换视角：当前" + ("第一人称" if fp else "第三人称") + " (V)"
 	_refresh_bindings_ui()
+
+
+func _populate_landmarks() -> void:
+	if _landmark_opt == null or not is_inside_tree():
+		return
+	_landmark_opt.clear()
+	_landmarks_cache.clear()
+	var w := get_node_or_null("/root/World")
+	if w and w.has_method("landmarks"):
+		_landmarks_cache = w.landmarks()
+	for lm: Dictionary in _landmarks_cache:
+		_landmark_opt.add_item(String(lm.get("name", "地点")))
+
+
+func _sync_world_controls() -> void:
+	if sky_weather == null or _time_opt == null:
+		return
+	_time_opt.selected = clampi(sky_weather.time_preset_idx, 0, SkyWeather.TIME_PRESETS.size() - 1)
+	_hour_slider.set_value_no_signal(sky_weather.hour)
+	_hour_val.text = sky_weather.formatted_time()
+	_weather_opt.selected = clampi(sky_weather.weather_preset_idx, 0, SkyWeather.WEATHER_PRESETS.size() - 1)
 
 
 func _refresh_bindings_ui() -> void:
@@ -234,16 +276,16 @@ func _build_ui() -> void:
 	_backdrop.add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(920, 560)
-	card.add_theme_stylebox_override("panel", _panel_style())
+	card.custom_minimum_size = Vector2(940, 610)
+	card.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.10, 0.13, 0.94), 16, 18))
 	center.add_child(card)
 
 	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 14)
+	outer.add_theme_constant_override("separation", 10)
 	card.add_child(outer)
 
 	var header := HBoxContainer.new()
-	var title := _make_label("暂停菜单", 24, Color(0.96, 0.98, 1.0), true)
+	var title := _make_label("暂停菜单", 22, Color(0.96, 0.98, 1.0), true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var esc_tip := _make_label("按 Esc 继续骑行", 13, Color(0.66, 0.74, 0.82))
@@ -255,15 +297,21 @@ func _build_ui() -> void:
 	outer.add_child(sep)
 
 	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 24)
+	cols.add_theme_constant_override("separation", 20)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	outer.add_child(cols)
 
-	# Left column: actions + riding/camera/graphics/audio settings.
+	# Left column: scrollable actions + teleport/time/weather + riding/camera/graphics/audio settings.
+	var left_scroll := ScrollContainer.new()
+	left_scroll.custom_minimum_size = Vector2(452, 0)
+	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cols.add_child(left_scroll)
+
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(440, 0)
-	left.add_theme_constant_override("separation", 10)
-	cols.add_child(left)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 8)
+	left_scroll.add_child(left)
 
 	var resume_btn := Button.new()
 	resume_btn.text = "继续骑行"
@@ -304,6 +352,82 @@ func _build_ui() -> void:
 		_sync_from_settings()
 	)
 	left.add_child(_view_btn)
+
+	left.add_child(HSeparator.new())
+	left.add_child(_make_label("纽约世界", 15, Color(0.58, 0.86, 0.98), true))
+
+	var lm_row := HBoxContainer.new()
+	lm_row.add_theme_constant_override("separation", 8)
+	var lm_lbl := _make_label("地点传送", 14)
+	lm_lbl.custom_minimum_size = Vector2(76, 0)
+	lm_row.add_child(lm_lbl)
+	_landmark_opt = OptionButton.new()
+	_landmark_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _font_reg:
+		_landmark_opt.add_theme_font_override("font", _font_reg)
+	_landmark_opt.add_theme_font_size_override("font_size", 14)
+	lm_row.add_child(_landmark_opt)
+	var go_btn := Button.new()
+	go_btn.text = "前往"
+	_style_button(go_btn, true)
+	go_btn.pressed.connect(func() -> void:
+		var idx := _landmark_opt.selected
+		if idx >= 0 and idx < _landmarks_cache.size() and main_scene and main_scene.has_method("teleport_to_landmark"):
+			main_scene.teleport_to_landmark(_landmarks_cache[idx])
+			set_open(false)
+	)
+	lm_row.add_child(go_btn)
+	left.add_child(lm_row)
+
+	var time_row := HBoxContainer.new()
+	time_row.add_theme_constant_override("separation", 8)
+	var time_lbl := _make_label("时间", 14)
+	time_lbl.custom_minimum_size = Vector2(76, 0)
+	time_row.add_child(time_lbl)
+	_time_opt = OptionButton.new()
+	_time_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _font_reg:
+		_time_opt.add_theme_font_override("font", _font_reg)
+	_time_opt.add_theme_font_size_override("font_size", 14)
+	for tp: Dictionary in SkyWeather.TIME_PRESETS:
+		_time_opt.add_item(String(tp.name))
+	_time_opt.item_selected.connect(func(idx: int) -> void:
+		if sky_weather:
+			sky_weather.set_time_preset(idx)
+			_hour_slider.set_value_no_signal(sky_weather.hour)
+			_hour_val.text = sky_weather.formatted_time()
+	)
+	time_row.add_child(_time_opt)
+	left.add_child(time_row)
+
+	var hour_pair := _add_slider_row(left, "手动时刻", 0.0, 24.0, 0.25, func(v: float) -> void:
+		if sky_weather:
+			sky_weather.set_manual_hour(v)
+			_hour_val.text = sky_weather.formatted_time()
+	)
+	_hour_slider = hour_pair[0]
+	_hour_val = hour_pair[1]
+
+	var wx_row := HBoxContainer.new()
+	wx_row.add_theme_constant_override("separation", 8)
+	var wx_lbl := _make_label("天气", 14)
+	wx_lbl.custom_minimum_size = Vector2(76, 0)
+	wx_row.add_child(wx_lbl)
+	_weather_opt = OptionButton.new()
+	_weather_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _font_reg:
+		_weather_opt.add_theme_font_override("font", _font_reg)
+	_weather_opt.add_theme_font_size_override("font_size", 14)
+	for wp: Dictionary in SkyWeather.WEATHER_PRESETS:
+		_weather_opt.add_item(String(wp.name))
+	_weather_opt.item_selected.connect(func(idx: int) -> void:
+		if sky_weather:
+			sky_weather.set_weather_preset(idx, true)
+	)
+	wx_row.add_child(_weather_opt)
+	left.add_child(wx_row)
+
+	left.add_child(HSeparator.new())
 
 	var toggles_row := HBoxContainer.new()
 	toggles_row.add_theme_constant_override("separation", 18)

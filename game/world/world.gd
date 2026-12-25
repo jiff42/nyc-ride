@@ -15,7 +15,7 @@ const LANDMARKS := [
 	{"id": &"central_park_south", "name": "中央公园南入口", "position": Vector3(45.0, 24.3, -55.0)},
 	{"id": &"central_park_72", "name": "中央公园 72 街环线", "position": Vector3(768.0, 24.0, -768.0)},
 	{"id": &"fifth_ave_59", "name": "第五大道与 59 街", "position": Vector3(758.0, 18.0, 399.0)},
-	{"id": &"rockefeller_plaza", "name": "洛克菲勒中心", "position": Vector3(470.0, 16.0, 1046.0)},
+	{"id": &"rockefeller_plaza", "name": "洛克菲勒中心", "position": Vector3(448.0, 16.0, 1020.0)},
 	{"id": &"bryant_park", "name": "布莱恩特公园", "position": Vector3(-89.0, 16.0, 1607.0)},
 	{"id": &"times_square", "name": "时代广场", "position": Vector3(-288.0, 16.0, 1121.0)},
 	{"id": &"hudson_greenway_59", "name": "哈德逊河绿道 59 街", "position": Vector3(-1066.0, 5.0, -424.0)},
