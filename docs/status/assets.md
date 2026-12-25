@@ -17,11 +17,20 @@ Rules: `docs/contract.md`, `docs/bike-rig.md`, `docs/world-asset-list.md`, `tool
   - Triangles: **23,674 / 6,036 / 1,870** (budget ≤ 25k / 8k / 2k). 5 materials (`Paint`, `Parts`, `PartsCut`, `Chain`, `ComputerScreen`). Size: 2.2 MB / 727 KB / 575 KB.
   - Visually inspected Cycles renders (3/4, side, cockpit) and Godot in-game close-ups.
 - Verification:
-  - `build_manifest.py`: **6 assets, 5.3 MB, 0 errors** (updated to strictly recognize Godot-extracted sibling textures `<covered_glb_stem>_*.{png,jpg,jpeg,webp}` when `<covered_glb_stem>.glb.import` exists).
-  - `check_godot.sh`: **`loaded { "glb": 6, "jpg": 9, "png": 9 } bad 0`**.
+  - `build_manifest.py`: **20 assets, 5.9 MB, 0 errors** (updated to strictly recognize Godot-extracted sibling textures `<covered_glb_stem>_*.{png,jpg,jpeg,webp}` when `<covered_glb_stem>.glb.import` exists).
+  - `check_godot.sh models/props`: **`loaded { "glb": 14, "png": 10 } bad 0`**.
+- **T2-A1 — Priority street props & trees (14 GLBs, CC0 procedural)**:
+  - Repeatable Blender 4.5 generator `tools/assets/props/build_props.py` (pure `numpy`, no `PIL` needed) registered in `tools/assets/manifest.d/props.json`:
+    - `lamp_cobra` (9.0 m): **212 / 62** tris (budget ≤ 600 / 80)
+    - `lamp_park` (3.6 m): **330 / 78** tris (budget ≤ 800 / 80)
+    - `hydrant` (0.8 m): **256 / 60** tris (budget ≤ 600 / 60)
+    - `bench_park` (1.8 m): **312 / 48** tris (budget ≤ 800 / 100)
+    - `tree_plane` (16 m London plane, mottled bark + alpha-mask leaf cards): **586 / 185 / 4** tris (budget ≤ 4000 / 900 / 12)
+    - `tree_elm` (18 m vase-shaped American elm, bark + alpha-mask leaf cards): **762 / 185 / 4** tris (budget ≤ 4000 / 900 / 12)
+  - Visually inspected all 6 Cycles previews via `view_file` (crisp shadows, clean silhouettes, mottled plane bark, vase-shaped elm crown, slatted park bench).
 
 ## Order of next work (Stage 2+)
-1. First map items: `asphalt_worn`, `concrete_walk`, `grass_lawn`, `brick_red`, `limestone_smooth`, `tree_plane`, `tree_elm`, `lamp_cobra`, `lamp_park`, `hydrant`, `bench_park`, parked cars (separate wheels and light materials at LOD0).
+1. Wire `MultiMesh` instancing of `T2-A1` props in `world` (`T2-W2`), then add parked cars (`car_sedan_a`, `taxi`) and additional curb furniture (`trash_basket`, `signal_mast`, `street_sign_pole`).
 2. Bicycle sounds (`game/assets/audio/bike/`).
 3. Remaining street and facade materials (1024 px).
 4. City, park, river and weather sounds.

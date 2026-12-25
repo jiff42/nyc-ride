@@ -1,0 +1,212 @@
+[
+  {
+    "id": "lamp_cobra",
+    "path": "models/props/lamp_cobra.glb",
+    "type": "model",
+    "tags": ["prop", "lighting", "lod0"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural cobra streetlight (LOD0)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Generated procedurally in Blender 4.5 (9.0 m pole, arm, emissive lens)."
+      }
+    ]
+  },
+  {
+    "id": "lamp_cobra_lod1",
+    "path": "models/props/lamp_cobra_lod1.glb",
+    "type": "model",
+    "tags": ["prop", "lighting", "lod1"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural cobra streetlight (LOD1)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Simplified LOD1 mesh generated procedurally."
+      }
+    ]
+  },
+  {
+    "id": "lamp_park",
+    "path": "models/props/lamp_park.glb",
+    "type": "model",
+    "tags": ["prop", "lighting", "park", "lod0"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural Central Park lamppost (LOD0)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Generated procedurally in Blender 4.5 (3.6 m cast-iron post and globe)."
+      }
+    ]
+  },
+  {
+    "id": "lamp_park_lod1",
+    "path": "models/props/lamp_park_lod1.glb",
+    "type": "model",
+    "tags": ["prop", "lighting", "park", "lod1"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural Central Park lamppost (LOD1)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Simplified LOD1 mesh generated procedurally."
+      }
+    ]
+  },
+  {
+    "id": "hydrant",
+    "path": "models/props/hydrant.glb",
+    "type": "model",
+    "tags": ["prop", "kerbside", "lod0"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural fire hydrant (LOD0)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Generated procedurally in Blender 4.5 (0.8 m hydrant with three nozzles)."
+      }
+    ]
+  },
+  {
+    "id": "hydrant_lod1",
+    "path": "models/props/hydrant_lod1.glb",
+    "type": "model",
+    "tags": ["prop", "kerbside", "lod1"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural fire hydrant (LOD1)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Simplified LOD1 mesh generated procedurally."
+      }
+    ]
+  },
+  {
+    "id": "bench_park",
+    "path": "models/props/bench_park.glb",
+    "type": "model",
+    "tags": ["prop", "park", "lod0"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural park bench (LOD0)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Generated procedurally in Blender 4.5 (1.8 m wood slats and iron frames)."
+      }
+    ]
+  },
+  {
+    "id": "bench_park_lod1",
+    "path": "models/props/bench_park_lod1.glb",
+    "type": "model",
+    "tags": ["prop", "park", "lod1"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural park bench (LOD1)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Simplified LOD1 mesh generated procedurally."
+      }
+    ]
+  },
+  {
+    "id": "tree_plane",
+    "path": "models/props/tree_plane.glb",
+    "type": "model",
+    "tags": ["tree", "street", "lod0"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural London plane tree (LOD0)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Generated procedurally with mottled bark and alpha-mask leaf cards."
+      }
+    ]
+  },
+  {
+    "id": "tree_plane_lod1",
+    "path": "models/props/tree_plane_lod1.glb",
+    "type": "model",
+    "tags": ["tree", "street", "lod1"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural London plane tree (LOD1)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Simplified LOD1 tree mesh."
+      }
+    ]
+  },
+  {
+    "id": "tree_plane_lod2",
+    "path": "models/props/tree_plane_lod2.glb",
+    "type": "model",
+    "tags": ["tree", "street", "lod2"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural London plane tree impostor (LOD2)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Crossed-card impostor (4 tris)."
+      }
+    ]
+  },
+  {
+    "id": "tree_elm",
+    "path": "models/props/tree_elm.glb",
+    "type": "model",
+    "tags": ["tree", "park", "lod0"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural American elm tree (LOD0)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Generated procedurally vase-shaped elm with bark and alpha-mask leaf cards."
+      }
+    ]
+  },
+  {
+    "id": "tree_elm_lod1",
+    "path": "models/props/tree_elm_lod1.glb",
+    "type": "model",
+    "tags": ["tree", "park", "lod1"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural American elm tree (LOD1)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Simplified LOD1 elm mesh."
+      }
+    ]
+  },
+  {
+    "id": "tree_elm_lod2",
+    "path": "models/props/tree_elm_lod2.glb",
+    "type": "model",
+    "tags": ["tree", "park", "lod2"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural American elm tree impostor (LOD2)",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/props/build_props.py",
+        "changes": "Crossed-card impostor (4 tris)."
+      }
+    ]
+  }
+]
