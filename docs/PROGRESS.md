@@ -50,18 +50,21 @@
   - **天空光照与反射**：`sky_weather.gd` 切换 `TONE_MAPPER_ACES`、微调对比/饱和与阴影参数，新增随玩家移动/天气/时间按需重烘焙的 `ReflectionProbe`（`UPDATE_ONCE`, `130×50×130`）。
   - **验证（软件 Vulkan `llvmpipe`）**：`ride_tests.tscn` `RIDE TESTS: 0 failed`（63/63）；7 机位（`01/02/03/05/06/07/08`）实拍并逐张人工复核，draws `223–385`（预算 ≤1500）、prims `434k–767k`（预算 ≤1.2M）、VRAM `725–767 MB`（预算 ≤1.2GB）。注：云端 `capture_10shots.gd` 运行日志显示 `Forward+`（项目配置为 `mobile`），真实 MX450 性能仍待实机测试。
 
+- **v0.4-alpha2 纽约真实交通、停放车辆、骑行者、行人及红绿灯（`develop/v0.4-visual-overhaul`）**：
+  - **车辆与行人资产**：`tools/assets/traffic/build_vehicles.py`（5 类 CC0 车辆：`veh_taxi` 1016、`veh_sedan` 936、`veh_suv` 972、`veh_van` 688、`veh_bus` 872 面，已修正前后挡风玻璃倾角）与 `build_pedestrians.py`（可动关节 `ped_adult` 804 面）；`build_manifest.py` `42 assets, 7.2 MB, 0 errors`，`check_godot.sh models/traffic` `6 glb, bad 0`。
+  - **路网扩展与城市生命力**：`RoadGraph` 完整加载 `roads.bin` 的车道、斑马线与步行图；新增 `TrafficSignals`（42 秒东西/南北错峰红绿灯）、`TrafficManager`（黄出租车/轿车/SUV/厢货/公交车、路边停放车、自行车道骑行者、跟车/红灯停车/避让玩家、共享发光材质、出生点 18 m 清场）与 `PedestrianManager`（最高 64 名多种肤色/服装/体型行人及慢跑者、红灯斑马线等候、摆臂迈腿动画与避让）。
+  - **验证（软件 Vulkan `llvmpipe`）**：`01/03/05/07/09` 实拍人工复核通过，0 脚本报错；`01` 号 `823` draws / `788k` prims / `747 MB`，`09` 号拥挤圆环 `1,103` draws / `668k` prims / `756 MB`（均 ≤1,500 draws / ≤1.2M prims / ≤1.2GB VRAM 预算）。`ground.gdshader` 阴影沥青同步提亮至中性深灰。
+
 ## 3. 已知待打磨与未验证项
 
 - **未验证（云端无硬件）**：
   - Intel i5-1135G7 + NVIDIA GeForce MX450 2GB + Windows 10/11 上的 720p/900p/1080p 真实帧率。
   - Windows 实机 Vulkan 驱动启动验证与真实音频听感。
 - **待后续推进**：
-  - `v0.4-alpha2`：真实车道黄出租车、轿车、SUV、厢货、公交车、停放车辆、其他骑行者与动画行人/红绿灯。
   - `v0.4-alpha3`：独立 5 通道音量混音、原创舒缓背景音乐、空间城市环境音与骑行/交通音效。
   - `v0.4`：10 机位全量对比、暂停菜单截图、可选运行视频与 Windows 测试包（不覆盖已发布的 `v0.3` Release）。
 
 ## 4. 下一步
 
-1. **`v0.4-alpha2`**：生成车辆/行人模型，扩展 `RoadGraph` 读取车道/斑马线/步行图，接入 `TrafficSignals`、`TrafficManager`、`PedestrianManager` 并验证 09 号拥挤街景。
-2. **`v0.4-alpha3`**：建立 5 通道音频总线与设置/暂停菜单滑块，生成原创 Lo-fi/轻爵士/环境音资源并接入 `CityAudio`。
-3. **`v0.4` 集成收尾**：10 机位对比复验、Windows 测试包打包与报告输出。
+1. **`v0.4-alpha3`**：运行 `build_audio.py` 生成原创 Lo-fi/轻爵士/环境音资源，建立 5 通道音频总线与设置/暂停菜单滑块，接入 `CityAudio` 并路由 `BikeAudio`。
+2. **`v0.4` 集成收尾**：10 机位对比复验、暂停菜单截图、Windows 测试包打包与诚实中文报告输出。

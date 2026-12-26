@@ -7,6 +7,9 @@ const SPAWN_HINT := Vector3(45.0, 22.0, 0.0)
 const DEFAULT_SPAWN := Vector3(45.5, 24.3, 0.0)
 
 var sky_weather: SkyWeather
+var traffic_signals: TrafficSignals
+var traffic_manager: TrafficManager
+var pedestrian_manager: PedestrianManager
 var bike: Bike
 var bike_visual: BikeVisual
 var rider_ik: RiderIK
@@ -86,6 +89,22 @@ func _ready() -> void:
 	if _world and _world.has_method("set_focus"):
 		_world.set_focus(bike)
 
+	if _world and _world._road_graph and _world._road_graph.loaded:
+		traffic_signals = TrafficSignals.new()
+		traffic_signals.name = "TrafficSignals"
+		traffic_signals.setup(_world._road_graph)
+		add_child(traffic_signals)
+
+		traffic_manager = TrafficManager.new()
+		traffic_manager.name = "TrafficManager"
+		add_child(traffic_manager)
+		traffic_manager.setup(_world._road_graph, traffic_signals, bike)
+
+		pedestrian_manager = PedestrianManager.new()
+		pedestrian_manager.name = "PedestrianManager"
+		add_child(pedestrian_manager)
+		pedestrian_manager.setup(_world._road_graph, traffic_signals, bike)
+
 	_finalize_spawn()
 
 
@@ -118,6 +137,10 @@ func _finalize_spawn() -> void:
 		bike.frozen = false
 		if bike_camera:
 			bike_camera._snap()
+		if traffic_manager:
+			traffic_manager.populate_around(_spawn_pos, true)
+		if pedestrian_manager:
+			pedestrian_manager.populate_around(_spawn_pos, true)
 	_spawning = false
 
 
@@ -147,5 +170,9 @@ func teleport_to_landmark(landmark: Dictionary) -> void:
 	bike.frozen = false
 	if bike_camera:
 		bike_camera._snap()
+	if traffic_manager:
+		traffic_manager.populate_around(target, true)
+	if pedestrian_manager:
+		pedestrian_manager.populate_around(target, true)
 	if hud:
 		hud.show_toast("已前往：" + String(landmark.get("name", "")), 2.0)

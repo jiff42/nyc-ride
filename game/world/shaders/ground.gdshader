@@ -45,7 +45,7 @@ void fragment() {
 		float old = smoothstep(0.42, 0.72, big);
 		c = mix(c, a2.rgb, old * 0.50);
 		float lum = dot(c, vec3(0.299, 0.587, 0.114));
-		c = mix(vec3(lum), c, 0.32) * 1.18 + vec3(0.012, 0.011, 0.010);
+		c = mix(vec3(lum), c, 0.25) * 1.45 + vec3(0.022, 0.021, 0.020);
 		c *= 0.88 + 0.22 * mid;
 		c *= 0.91 + 0.16 * big;
 		float crack = smoothstep(0.024, 0.0, abs(vnoise(g * 0.65 + 3.1) - 0.5)) * smoothstep(55.0, 12.0, dist);
@@ -116,7 +116,7 @@ void fragment() {
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.26, 0.88, pud);
 	METALLIC = pud * 0.08;
-	AO = mix(0.38, 1.0, lm.a);
+	AO = mix(0.55, 1.0, lm.a);
 	AO_LIGHT_AFFECT = 0.0;
 	EMISSION = c * lm.rgb * nyc_night * 1.5 * (m == 18 ? 0.3 : 1.0);
 	if (m == 18) EMISSION += c * 0.22 * vec3(1.0, 0.8, 0.55) * nyc_night + c * 0.02;

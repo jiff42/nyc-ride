@@ -1,0 +1,92 @@
+[
+  {
+    "id": "veh_taxi",
+    "path": "models/traffic/veh_taxi.glb",
+    "type": "model",
+    "tags": ["vehicle", "traffic", "nyc"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural yellow taxi sedan",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/traffic/build_vehicles.py",
+        "changes": "Generated procedurally in Blender 4.5 (4.7 m cab, roof medallion light, clearcoat paint, lights)."
+      }
+    ]
+  },
+  {
+    "id": "veh_sedan",
+    "path": "models/traffic/veh_sedan.glb",
+    "type": "model",
+    "tags": ["vehicle", "traffic"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural 4-door sedan",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/traffic/build_vehicles.py",
+        "changes": "Generated procedurally in Blender 4.5 (4.7 m sedan with paintable body surface)."
+      }
+    ]
+  },
+  {
+    "id": "veh_suv",
+    "path": "models/traffic/veh_suv.glb",
+    "type": "model",
+    "tags": ["vehicle", "traffic"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural urban SUV",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/traffic/build_vehicles.py",
+        "changes": "Generated procedurally in Blender 4.5 (4.8 m crossover SUV with roof rails)."
+      }
+    ]
+  },
+  {
+    "id": "veh_van",
+    "path": "models/traffic/veh_van.glb",
+    "type": "model",
+    "tags": ["vehicle", "traffic"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural delivery cargo van",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/traffic/build_vehicles.py",
+        "changes": "Generated procedurally in Blender 4.5 (5.3 m NYC delivery van)."
+      }
+    ]
+  },
+  {
+    "id": "veh_bus",
+    "path": "models/traffic/veh_bus.glb",
+    "type": "model",
+    "tags": ["vehicle", "traffic", "transit"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural municipal transit bus",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/traffic/build_vehicles.py",
+        "changes": "Generated procedurally in Blender 4.5 (11.8 m white/blue transit bus with AC pods and amber marquee, no real logos)."
+      }
+    ]
+  },
+  {
+    "id": "ped_adult",
+    "path": "models/traffic/ped_adult.glb",
+    "type": "model",
+    "tags": ["character", "pedestrian", "nyc"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural articulated adult pedestrian",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/traffic/build_pedestrians.py",
+        "changes": "Generated procedurally in Blender 4.5 with named joint pivots and swappable clothing/skin/hair materials."
+      }
+    ]
+  }
+]

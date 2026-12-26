@@ -37,12 +37,18 @@ Owns `game/core`, `game/ui`, `tools/build`, project settings, merging into **mai
   - `world.gd` + `bike.gd` + `main.gd`: strict `ChunkState` (`LOADED`/`LOADING`/`MISSING`/`FAILED`), `World.is_active()` guarding standalone `TestCourse`, velocity look-ahead preloading, safe `nearest_playable_road_point()` recovery, 14 km horizon ground skirt + 190-tower MultiMesh skyline ring, and inset `5.5 m` collision walls + visible NYC DOT orange-white barricades & cones along every missing chunk edge with Chinese HUD toast.
   - Verified: `ride_tests.tscn` 63/63 (`0 failed`), `build_manifest.py` 0 errors, `check_godot.sh` `bad 0`, `BOUNDARY_TEST PASS`, Shots `01/02/04/10` visually inspected.
 
+- **v0.4-alpha2 (`develop/v0.4-visual-overhaul` living NYC traffic, parked cars, cyclists, pedestrians & signals)**:
+  - `build_vehicles.py` & `build_pedestrians.py`: generated 5 CC0 vehicle GLBs (`veh_taxi`, `veh_sedan`, `veh_suv`, `veh_van`, `veh_bus`, `688–1,016` tris, windshield angles fixed) + articulated `ped_adult.glb` (`804` tris). `build_manifest.py` `42 assets, 7.2 MB, 0 errors`, `check_godot.sh models/traffic` `6 glb, bad 0`.
+  - `RoadGraph` now loads full `lanes`, `crosswalks`, and `walk_graph` arrays from `roads.bin`.
+  - Added `TrafficSignals` (42 s staggered NS/EW cycles), `TrafficManager` (shared emissive mats, 18 m spawn clear, taxis/sedans/SUVs/vans/buses, parked cars, cyclists, signal stop & player yielding), and `PedestrianManager` (up to 64 varied walkers/joggers, crosswalk red-light pause, limb gait, player sidestep).
+  - Visually inspected Shots `01/03/05/07/09` (`0` script errors): Shot `01` `823` draws / `788k` prims / `747 MB`, Shot `09` `1,103` draws / `668k` prims / `756 MB` (`llvmpipe` Forward+).
+
 ## Half done
-- Milestone 2 (`v0.4-alpha1`): rebuild Columbus Circle / Central Park South buildings, roads, street props, foliage, lighting, and fix grey ground patch.
+- Milestone 4 (`v0.4-alpha3`): 5-bus AudioServer mixer, original mellow BGM, spatial urban ambient & traffic audio.
 - Real-hardware checks unverified: i5-1135G7 + MX450 2GB FPS, Windows Vulkan launch, real Windows audio listening, 5-min manual ride test.
 
 ## Exact next step
-Execute **Milestone 2 (`v0.4-alpha1`)** on `develop/v0.4-visual-overhaul`: dramatic visual quality upgrade for Columbus Circle & Central Park South (ground/road asphalt, building facades/storefronts/signs/depth, street props density, foliage, sky/lighting/AO), followed by M3 (traffic & pedestrians) and M4 (BGM & real ambient/bike audio).
+Execute **Milestone 4 (`v0.4-alpha3`)** on `develop/v0.4-visual-overhaul`: run `tools/assets/audio/build_audio.py`, add 5 audio buses in `settings.gd` & `pause_menu.gd`, add `city_audio.gd`, route `bike_audio.gd`, verify headless & push, then run **Milestone 5 (`v0.4`)** final 10-shot comparison & Windows test package.
 
 ## Commands
 ```

@@ -13,9 +13,15 @@ const SURFACES: Array[StringName] = [&"asphalt", &"concrete", &"park_path", &"di
 var loaded := false
 var nodes := PackedVector3Array()
 var node_signals := PackedInt32Array()
-var edges_i := PackedInt32Array()   ## stride 13
-var edges_f := PackedFloat32Array() ## stride 4
+var edges_i := PackedInt32Array()       ## stride 13: a,b,pt_off,pt_len,ln_off,ln_len,cls,oneway,fac,surf,name_idx,elevated,speed_mph
+var edges_f := PackedFloat32Array()     ## stride 4: width,length,trim0,trim1
 var points := PackedVector3Array()
+var lanes := PackedFloat32Array()       ## stride 4: offset,width,dir_sgn,kind (0=lane,1=bike,2=park)
+var crosswalks_f := PackedFloat32Array()## stride 5: x0,z0,x1,z1,width
+var crosswalks_i := PackedInt32Array()  ## stride 2: flags(1=marked|2=sig),edge_id
+var walk_nodes := PackedFloat32Array()  ## stride 2: x,z
+var walk_edges := PackedInt32Array()    ## stride 5: a,b,wp_off,wp_len,cls
+var walk_points := PackedVector3Array()
 var names := PackedStringArray()
 
 
@@ -43,19 +49,18 @@ static func load_from(path := "res://world/data/roads.bin") -> RoadGraph:
 	g.edges_f = f.get_buffer(n_ef * 4).to_float32_array()
 	var n_pts := f.get_32()
 	g.points = f.get_buffer(n_pts * 4).to_vector3_array()
-	# Skip lanes, crosswalks, walk graph for fast nearest-road startup
 	var n_ln := f.get_32()
-	f.seek(f.get_position() + n_ln * 4)
+	g.lanes = f.get_buffer(n_ln * 4).to_float32_array()
 	var n_cf := f.get_32()
-	f.seek(f.get_position() + n_cf * 4)
+	g.crosswalks_f = f.get_buffer(n_cf * 4).to_float32_array()
 	var n_ci := f.get_32()
-	f.seek(f.get_position() + n_ci * 4)
+	g.crosswalks_i = f.get_buffer(n_ci * 4).to_int32_array()
 	var n_wn := f.get_32()
-	f.seek(f.get_position() + n_wn * 4)
+	g.walk_nodes = f.get_buffer(n_wn * 4).to_float32_array()
 	var n_we := f.get_32()
-	f.seek(f.get_position() + n_we * 4)
+	g.walk_edges = f.get_buffer(n_we * 4).to_int32_array()
 	var n_wp := f.get_32()
-	f.seek(f.get_position() + n_wp * 4)
+	g.walk_points = f.get_buffer(n_wp * 4).to_vector3_array()
 	var nb := f.get_32()
 	var raw_names := f.get_buffer(nb).get_string_from_utf8()
 	g.names = raw_names.split("\n")
@@ -65,6 +70,18 @@ static func load_from(path := "res://world/data/roads.bin") -> RoadGraph:
 
 func edge_count() -> int:
 	return edges_i.size() / 13
+
+
+func lane_count() -> int:
+	return lanes.size() / 4
+
+
+func crosswalk_count() -> int:
+	return crosswalks_i.size() / 2
+
+
+func walk_edge_count() -> int:
+	return walk_edges.size() / 5
 
 
 func edge_name(edge_id: int) -> String:
