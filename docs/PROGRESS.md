@@ -36,6 +36,7 @@
     - `v03_winter_snow.png`：`57` draws, `499,943` prims, `222.9 MB` VRAM（11:00 中央公园 72 街雪景，车灯自动关闭）
     - `v03_pause_menu.png`：`164` draws, `507,807` prims, `223.7 MB` VRAM（暂停菜单无溢出）
   - 检查：`ride_tests.tscn` `0 failed`（63/63）、`build_manifest.py` `20 assets, 5.9 MB, 0 errors`、`check_godot.sh` `loaded { "glb": 20, "jpg": 9, "png": 19 } bad 0`。
+  - **发布交付与环境恢复**：补齐 `README_中文.md`、`CREDITS.md`、`TEST_REPORT.md` 与 `SHA256SUMS.txt`；补充 4 张 `v0.3` 展示截图并打包 23 张引擎实机截图；升级 `tools/check/setup_linux.sh` 支持 `--check` / `--with-blender` / `--full` 一键环境检测与恢复；修复 `tools/build/build_windows.sh` `--no-smoke` 退出码。
 
 ## 3. 已知待打磨与未验证项
 

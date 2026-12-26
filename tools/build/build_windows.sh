@@ -21,4 +21,6 @@ if grep -E "SCRIPT ERROR|Parse Error|Failed to load" "$ROOT/build/import.log" "$
 cp "$ROOT/tools/build/dist_files/"* "$STAGE/" 2>/dev/null || true
 rm -f "$ZIP"; (cd "$ROOT/build/windows" && zip -qr -X "$ZIP" "NYC Ride")
 ls -lh "$ZIP"
-[[ $SMOKE == 1 ]] && "$ROOT/tools/build/smoke_wine.sh" "$ZIP"
+if [[ $SMOKE == 1 ]]; then
+  "$ROOT/tools/build/smoke_wine.sh" "$ZIP"
+fi
