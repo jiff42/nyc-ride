@@ -101,14 +101,15 @@ func _load_or_synth_all() -> void:
 
 
 func _create_players() -> void:
-	_chain_player = _make_loop_player(_load_single("chain_loop", _synth_chain_loop()))
-	_wind_player = _make_loop_player(_load_single("wind_loop", _synth_wind_loop()))
-	_brake_rub_player = _make_loop_player(_load_single("brake_rub", _synth_brake_rub()))
-	_brake_squeal_player = _make_loop_player(_load_single("brake_squeal_wet", _synth_brake_squeal()))
+	Settings.ensure_audio_buses()
+	_chain_player = _make_loop_player(_load_single("chain_loop", _synth_chain_loop()), "Bike")
+	_wind_player = _make_loop_player(_load_single("wind_loop", _synth_wind_loop()), "Ambient")
+	_brake_rub_player = _make_loop_player(_load_single("brake_rub", _synth_brake_rub()), "Bike")
+	_brake_squeal_player = _make_loop_player(_load_single("brake_squeal_wet", _synth_brake_squeal()), "Bike")
 
 	for id: StringName in SURFACE_IDS:
 		var stream := _load_single("tyre_" + String(id), _synth_tyre_loop(id))
-		var p := _make_loop_player(stream)
+		var p := _make_loop_player(stream, "Bike")
 		if id == &"wet":
 			_wet_tyre_player = p
 		else:
@@ -116,18 +117,21 @@ func _create_players() -> void:
 
 	_bell_player = AudioStreamPlayer.new()
 	_bell_player.name = "BellPlayer"
+	_bell_player.bus = "Bike"
 	add_child(_bell_player)
 
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		p.name = "OneShot_%d" % i
+		p.bus = "Bike"
 		add_child(p)
 		_oneshot_pool.append(p)
 
 
-func _make_loop_player(stream: AudioStream) -> AudioStreamPlayer:
+func _make_loop_player(stream: AudioStream, bus_name := "Bike") -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
+	p.bus = bus_name
 	p.volume_db = -80.0
 	add_child(p)
 	p.play()
@@ -175,8 +179,9 @@ func _process(delta: float) -> void:
 		return
 	var d := bike.dynamics
 	var speed := absf(d.speed)
-	var bike_vol := maxf(Settings.bike_volume, 0.0)
-	var amb_vol := maxf(Settings.ambient_volume, 0.0)
+	# Bus "Bike" and bus "Ambient" handle Settings volume & mute cleanly (avoid double attenuation).
+	var bike_vol := 1.0
+	var amb_vol := 1.0
 	var wet := Weather.wetness
 
 	# Freewheel ratchet clicks driven by actual wheel rotation when coasting.

@@ -37,10 +37,15 @@ var _lean_slider: HSlider
 var _lean_val: Label
 var _master_slider: HSlider
 var _master_val: Label
+var _bgm_chk: CheckButton
+var _bgm_vol_slider: HSlider
+var _bgm_vol_val: Label
 var _bike_vol_slider: HSlider
 var _bike_vol_val: Label
 var _amb_vol_slider: HSlider
 var _amb_vol_val: Label
+var _traffic_vol_slider: HSlider
+var _traffic_vol_val: Label
 var _landmarks_cache: Array = []
 
 
@@ -146,10 +151,15 @@ func _sync_from_settings() -> void:
 	_lean_val.text = "%d%%" % int(roundf(Settings.camera_lean * 100.0))
 	_master_slider.set_value_no_signal(Settings.master_volume * 100.0)
 	_master_val.text = "%d%%" % int(roundf(Settings.master_volume * 100.0))
-	_bike_vol_slider.set_value_no_signal(Settings.bike_volume * 100.0)
-	_bike_vol_val.text = "%d%%" % int(roundf(Settings.bike_volume * 100.0))
+	_bgm_chk.set_pressed_no_signal(Settings.bgm_enabled)
+	_bgm_vol_slider.set_value_no_signal(Settings.bgm_volume * 100.0)
+	_bgm_vol_val.text = "%d%%" % int(roundf(Settings.bgm_volume * 100.0))
 	_amb_vol_slider.set_value_no_signal(Settings.ambient_volume * 100.0)
 	_amb_vol_val.text = "%d%%" % int(roundf(Settings.ambient_volume * 100.0))
+	_bike_vol_slider.set_value_no_signal(Settings.bike_volume * 100.0)
+	_bike_vol_val.text = "%d%%" % int(roundf(Settings.bike_volume * 100.0))
+	_traffic_vol_slider.set_value_no_signal(Settings.traffic_volume * 100.0)
+	_traffic_vol_val.text = "%d%%" % int(roundf(Settings.traffic_volume * 100.0))
 	var fp := bike_camera.first_person if bike_camera else Settings.first_person
 	_view_btn.text = "切换视角：当前" + ("第一人称" if fp else "第三人称") + " (V)"
 	_refresh_bindings_ui()
@@ -507,6 +517,18 @@ func _build_ui() -> void:
 	left.add_child(HSeparator.new())
 	left.add_child(_make_label("音量设置", 15, Color(0.58, 0.86, 0.98), true))
 
+	_bgm_chk = CheckButton.new()
+	_bgm_chk.text = "背景音乐开关"
+	if _font_reg:
+		_bgm_chk.add_theme_font_override("font", _font_reg)
+	_bgm_chk.add_theme_font_size_override("font_size", 14)
+	_bgm_chk.toggled.connect(func(on: bool) -> void:
+		Settings.bgm_enabled = on
+		Settings.apply_audio()
+		Settings.save_settings()
+	)
+	left.add_child(_bgm_chk)
+
 	var master_pair := _add_slider_row(left, "主音量", 0, 100, 1, func(v: float) -> void:
 		Settings.master_volume = v / 100.0
 		_master_val.text = "%d%%" % int(roundf(v))
@@ -516,21 +538,41 @@ func _build_ui() -> void:
 	_master_slider = master_pair[0]
 	_master_val = master_pair[1]
 
-	var bike_pair := _add_slider_row(left, "车辆音效", 0, 100, 1, func(v: float) -> void:
+	var bgm_pair := _add_slider_row(left, "背景音乐", 0, 100, 1, func(v: float) -> void:
+		Settings.bgm_volume = v / 100.0
+		_bgm_vol_val.text = "%d%%" % int(roundf(v))
+		Settings.apply_audio()
+		Settings.save_settings()
+	)
+	_bgm_vol_slider = bgm_pair[0]
+	_bgm_vol_val = bgm_pair[1]
+
+	var amb_pair := _add_slider_row(left, "环境音效", 0, 100, 1, func(v: float) -> void:
+		Settings.ambient_volume = v / 100.0
+		_amb_vol_val.text = "%d%%" % int(roundf(v))
+		Settings.apply_audio()
+		Settings.save_settings()
+	)
+	_amb_vol_slider = amb_pair[0]
+	_amb_vol_val = amb_pair[1]
+
+	var bike_pair := _add_slider_row(left, "骑行音效", 0, 100, 1, func(v: float) -> void:
 		Settings.bike_volume = v / 100.0
 		_bike_vol_val.text = "%d%%" % int(roundf(v))
+		Settings.apply_audio()
 		Settings.save_settings()
 	)
 	_bike_vol_slider = bike_pair[0]
 	_bike_vol_val = bike_pair[1]
 
-	var amb_pair := _add_slider_row(left, "环境音效", 0, 100, 1, func(v: float) -> void:
-		Settings.ambient_volume = v / 100.0
-		_amb_vol_val.text = "%d%%" % int(roundf(v))
+	var traffic_pair := _add_slider_row(left, "交通音效", 0, 100, 1, func(v: float) -> void:
+		Settings.traffic_volume = v / 100.0
+		_traffic_vol_val.text = "%d%%" % int(roundf(v))
+		Settings.apply_audio()
 		Settings.save_settings()
 	)
-	_amb_vol_slider = amb_pair[0]
-	_amb_vol_val = amb_pair[1]
+	_traffic_vol_slider = traffic_pair[0]
+	_traffic_vol_val = traffic_pair[1]
 
 	# Vertical divider.
 	cols.add_child(VSeparator.new())

@@ -55,16 +55,20 @@
   - **路网扩展与城市生命力**：`RoadGraph` 完整加载 `roads.bin` 的车道、斑马线与步行图；新增 `TrafficSignals`（42 秒东西/南北错峰红绿灯）、`TrafficManager`（黄出租车/轿车/SUV/厢货/公交车、路边停放车、自行车道骑行者、跟车/红灯停车/避让玩家、共享发光材质、出生点 18 m 清场）与 `PedestrianManager`（最高 64 名多种肤色/服装/体型行人及慢跑者、红灯斑马线等候、摆臂迈腿动画与避让）。
   - **验证（软件 Vulkan `llvmpipe`）**：`01/03/05/07/09` 实拍人工复核通过，0 脚本报错；`01` 号 `823` draws / `788k` prims / `747 MB`，`09` 号拥挤圆环 `1,103` draws / `668k` prims / `756 MB`（均 ≤1,500 draws / ≤1.2M prims / ≤1.2GB VRAM 预算）。`ground.gdshader` 阴影沥青同步提亮至中性深灰。
 
+- **v0.4-alpha3 独立 5 通道混音、原创背景音乐与空间城市音效（`develop/v0.4-visual-overhaul`）**：
+  - **原创 CC0 音频资源（`tools/assets/audio/build_audio.py`, 总计 `724 KB`）**：生成 3 首无缝循环原创音乐（`bgm_day_lofi.ogg` 温暖 Rhodes+Lo-fi、`bgm_park_ambient.ogg` 中央公园清晨氛围、`bgm_night_jazz.ogg` 夜间/雨天轻爵士）、4 条环境声循环（城市底噪、公园微风鸟鸣、雨声、人行道轻语）和 3 条 3D 空间音效（车辆掠过呼啸、远处柔和双音喇叭）。`build_manifest.py` `52 assets, 0 errors`。
+  - **5 通道音频总线与设置 UI**：`settings.gd` 自动创建并持久化 `Master` / `BGM`（含 `bgm_enabled` 开关）/ `Ambient` / `Bike` / `Traffic` 总线；`pause_menu.gd` 新增实时生效的音乐开关与 5 路音量滑块；`bike_audio.gd` 路由至 `Bike` 与 `Ambient` 总线并去除重复衰减。
+  - **动态音乐与空间音频**：新增 `CityAudio`（`game/core/audio/city_audio.gd`），按地点（中央公园/商业街）、昼夜和降雨平滑 3 秒淡入淡出切换 BGM 与环境声，并监听 `TrafficManager.vehicle_passed` 触发 `AudioStreamPlayer3D` 空间声源。
+  - **验证**：`test_audio_m4.gd` `AUDIO_TEST PASS buses=5 loaded=10/10 day=day_lofi park=park_ambient night=night_jazz rain=night_jazz`；`ride_tests.tscn` `RIDE TESTS: 0 failed`（63/63）。（注：云端无扬声器，实际听感需在玩家设备上试听微调。）
+
 ## 3. 已知待打磨与未验证项
 
 - **未验证（云端无硬件）**：
   - Intel i5-1135G7 + NVIDIA GeForce MX450 2GB + Windows 10/11 上的 720p/900p/1080p 真实帧率。
   - Windows 实机 Vulkan 驱动启动验证与真实音频听感。
 - **待后续推进**：
-  - `v0.4-alpha3`：独立 5 通道音量混音、原创舒缓背景音乐、空间城市环境音与骑行/交通音效。
-  - `v0.4`：10 机位全量对比、暂停菜单截图、可选运行视频与 Windows 测试包（不覆盖已发布的 `v0.3` Release）。
+  - `v0.4`：10 机位全量对比、暂停菜单截图、Windows 测试包与诚实报告（不覆盖已发布的 `v0.3` Release）。
 
 ## 4. 下一步
 
-1. **`v0.4-alpha3`**：运行 `build_audio.py` 生成原创 Lo-fi/轻爵士/环境音资源，建立 5 通道音频总线与设置/暂停菜单滑块，接入 `CityAudio` 并路由 `BikeAudio`。
-2. **`v0.4` 集成收尾**：10 机位对比复验、暂停菜单截图、Windows 测试包打包与诚实中文报告输出。
+1. **`v0.4` 集成收尾**：招牌去污微调、10 机位全量实拍与对比图生成、暂停菜单截图、Windows 测试包打包（`dist/NYC-Ride-v0.4-Test-Windows-x64.zip`）与 Wine 冒烟验证。

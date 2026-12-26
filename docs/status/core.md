@@ -43,12 +43,17 @@ Owns `game/core`, `game/ui`, `tools/build`, project settings, merging into **mai
   - Added `TrafficSignals` (42 s staggered NS/EW cycles), `TrafficManager` (shared emissive mats, 18 m spawn clear, taxis/sedans/SUVs/vans/buses, parked cars, cyclists, signal stop & player yielding), and `PedestrianManager` (up to 64 varied walkers/joggers, crosswalk red-light pause, limb gait, player sidestep).
   - Visually inspected Shots `01/03/05/07/09` (`0` script errors): Shot `01` `823` draws / `788k` prims / `747 MB`, Shot `09` `1,103` draws / `668k` prims / `756 MB` (`llvmpipe` Forward+).
 
+- **v0.4-alpha3 (`develop/v0.4-visual-overhaul` 5-bus mixer, original BGM & spatial urban audio)**:
+  - `tools/assets/audio/build_audio.py`: generated 10 CC0-1.0 audio files (`724 KB` total) in `game/assets/audio/city/` (`bgm_day_lofi`, `bgm_park_ambient`, `bgm_night_jazz`, `amb_city_bed`, `amb_park_birds`, `amb_rain_loop`, `sfx_crowd_murmur`, `sfx_car_pass`, `sfx_horn_1`, `sfx_horn_2`).
+  - `settings.gd` creates & persists 5 `AudioServer` buses (`Master`, `BGM` + `bgm_enabled`, `Ambient`, `Bike`, `Traffic`); `pause_menu.gd` exposes live controls; `bike_audio.gd` routes cleanly without double attenuation; `city_audio.gd` crossfades BGM/ambient by zone/time/weather and plays 3D spatial car-pass/horn SFX.
+  - Verified: `test_audio_m4.gd` `AUDIO_TEST PASS buses=5 loaded=10/10 day=day_lofi park=park_ambient night=night_jazz rain=night_jazz`; `ride_tests.tscn` `0 failed` (63/63). Real listening requires owner hardware.
+
 ## Half done
-- Milestone 4 (`v0.4-alpha3`): 5-bus AudioServer mixer, original mellow BGM, spatial urban ambient & traffic audio.
-- Real-hardware checks unverified: i5-1135G7 + MX450 2GB FPS, Windows Vulkan launch, real Windows audio listening, 5-min manual ride test.
+- Milestone 5 (`v0.4` final vertical slice polish, 10-shot comparison vs `v0.3`, PauseMenu capture, Windows test ZIP).
+- Real-hardware checks unverified: i5-1135G7 + MX450 2GB FPS, Windows Vulkan launch, real audio listening, 5-min manual ride test.
 
 ## Exact next step
-Execute **Milestone 4 (`v0.4-alpha3`)** on `develop/v0.4-visual-overhaul`: run `tools/assets/audio/build_audio.py`, add 5 audio buses in `settings.gd` & `pause_menu.gd`, add `city_audio.gd`, route `bike_audio.gd`, verify headless & push, then run **Milestone 5 (`v0.4`)** final 10-shot comparison & Windows test package.
+Execute **Milestone 5 (`v0.4`)** on `develop/v0.4-visual-overhaul`: signage polish, full 10-shot capture + side-by-side comparisons, PauseMenu screenshot, Windows test ZIP (`dist/NYC-Ride-v0.4-Test-Windows-x64.zip`), Wine OpenGL3 smoke check, and visual comparison Artifact.
 
 ## Commands
 ```

@@ -10,8 +10,11 @@ static var camera_shake := 0.7
 static var camera_lean := 0.6
 static var quality := 1
 static var master_volume := 0.8
-static var bike_volume := 0.85
+static var bgm_volume := 0.55
+static var bgm_enabled := true
 static var ambient_volume := 0.7
+static var bike_volume := 0.85
+static var traffic_volume := 0.75
 static var auto_shift := true
 static var show_key_hints := true
 static var first_person := false
@@ -25,9 +28,19 @@ static func ensure_loaded() -> void:
 		load_settings()
 
 
+static func ensure_audio_buses() -> void:
+	for bus_name: String in ["BGM", "Ambient", "Bike", "Traffic"]:
+		if AudioServer.get_bus_index(bus_name) < 0:
+			var idx := AudioServer.bus_count
+			AudioServer.add_bus(idx)
+			AudioServer.set_bus_name(idx, bus_name)
+			AudioServer.set_bus_send(idx, "Master")
+
+
 static func load_settings() -> void:
 	_loaded = true
 	Bindings.install()
+	ensure_audio_buses()
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
 		fov = clampf(float(cfg.get_value("camera", "fov", fov)), 65.0, 95.0)
@@ -36,8 +49,11 @@ static func load_settings() -> void:
 		first_person = bool(cfg.get_value("camera", "first_person", first_person))
 		quality = clampi(int(cfg.get_value("graphics", "quality", quality)), 0, 2)
 		master_volume = clampf(float(cfg.get_value("audio", "master", master_volume)), 0.0, 1.0)
-		bike_volume = clampf(float(cfg.get_value("audio", "bike", bike_volume)), 0.0, 1.0)
+		bgm_volume = clampf(float(cfg.get_value("audio", "bgm", bgm_volume)), 0.0, 1.0)
+		bgm_enabled = bool(cfg.get_value("audio", "bgm_enabled", bgm_enabled))
 		ambient_volume = clampf(float(cfg.get_value("audio", "ambient", ambient_volume)), 0.0, 1.0)
+		bike_volume = clampf(float(cfg.get_value("audio", "bike", bike_volume)), 0.0, 1.0)
+		traffic_volume = clampf(float(cfg.get_value("audio", "traffic", traffic_volume)), 0.0, 1.0)
 		auto_shift = bool(cfg.get_value("riding", "auto_shift", auto_shift))
 		show_key_hints = bool(cfg.get_value("ui", "show_key_hints", show_key_hints))
 		for action: Dictionary in Bindings.ACTIONS:
@@ -59,8 +75,11 @@ static func save_settings() -> void:
 	cfg.set_value("camera", "first_person", first_person)
 	cfg.set_value("graphics", "quality", quality)
 	cfg.set_value("audio", "master", master_volume)
-	cfg.set_value("audio", "bike", bike_volume)
+	cfg.set_value("audio", "bgm", bgm_volume)
+	cfg.set_value("audio", "bgm_enabled", bgm_enabled)
 	cfg.set_value("audio", "ambient", ambient_volume)
+	cfg.set_value("audio", "bike", bike_volume)
+	cfg.set_value("audio", "traffic", traffic_volume)
 	cfg.set_value("riding", "auto_shift", auto_shift)
 	cfg.set_value("ui", "show_key_hints", show_key_hints)
 	for action: Dictionary in Bindings.ACTIONS:
@@ -89,11 +108,20 @@ static func set_binding(id: StringName, code: int) -> StringName:
 	return conflict
 
 
+static func _set_bus_level(bus_name: String, vol: float, muted := false) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx >= 0:
+		AudioServer.set_bus_mute(idx, muted or vol <= 0.001)
+		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(vol, 0.0001)))
+
+
 static func apply_audio() -> void:
-	var master_idx := AudioServer.get_bus_index("Master")
-	if master_idx >= 0:
-		AudioServer.set_bus_mute(master_idx, master_volume <= 0.001)
-		AudioServer.set_bus_volume_db(master_idx, linear_to_db(maxf(master_volume, 0.0001)))
+	ensure_audio_buses()
+	_set_bus_level("Master", master_volume)
+	_set_bus_level("BGM", bgm_volume, not bgm_enabled)
+	_set_bus_level("Ambient", ambient_volume)
+	_set_bus_level("Bike", bike_volume)
+	_set_bus_level("Traffic", traffic_volume)
 
 
 static func apply_quality(viewport: Viewport = null, sun: DirectionalLight3D = null, camera: Camera3D = null) -> void:

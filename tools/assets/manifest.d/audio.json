@@ -1,0 +1,152 @@
+[
+  {
+    "id": "bgm_day_lofi",
+    "path": "audio/city/bgm_day_lofi.ogg",
+    "type": "audio",
+    "tags": ["music", "bgm", "loop", "day"],
+    "sources": [
+      {
+        "title": "NYC Ride original daytime lo-fi Rhodes loop",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural synthesis (warm Rhodes electric piano, upright bass, brushed lo-fi groove)."
+      }
+    ]
+  },
+  {
+    "id": "bgm_park_ambient",
+    "path": "audio/city/bgm_park_ambient.ogg",
+    "type": "audio",
+    "tags": ["music", "bgm", "loop", "park"],
+    "sources": [
+      {
+        "title": "NYC Ride original Central Park ambient loop",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural synthesis (airy harmonic pads and soft plucks)."
+      }
+    ]
+  },
+  {
+    "id": "bgm_night_jazz",
+    "path": "audio/city/bgm_night_jazz.ogg",
+    "type": "audio",
+    "tags": ["music", "bgm", "loop", "night"],
+    "sources": [
+      {
+        "title": "NYC Ride original nocturnal chill jazz loop",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural synthesis (smooth minor Rhodes jazz chords and bass pulse)."
+      }
+    ]
+  },
+  {
+    "id": "amb_city_bed",
+    "path": "audio/city/amb_city_bed.ogg",
+    "type": "audio",
+    "tags": ["ambient", "city", "loop"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural distant Manhattan traffic bed",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural filtered noise loop."
+      }
+    ]
+  },
+  {
+    "id": "amb_park_birds",
+    "path": "audio/city/amb_park_birds.ogg",
+    "type": "audio",
+    "tags": ["ambient", "park", "loop"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural park breeze and distant songbirds",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural synthesis."
+      }
+    ]
+  },
+  {
+    "id": "amb_rain_loop",
+    "path": "audio/city/amb_rain_loop.ogg",
+    "type": "audio",
+    "tags": ["ambient", "weather", "loop"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural gentle rain patter loop",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural synthesis."
+      }
+    ]
+  },
+  {
+    "id": "sfx_crowd_murmur",
+    "path": "audio/city/sfx_crowd_murmur.ogg",
+    "type": "audio",
+    "tags": ["ambient", "crowd", "loop"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural soft sidewalk crowd murmur",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural formant-filtered noise loop."
+      }
+    ]
+  },
+  {
+    "id": "sfx_car_pass",
+    "path": "audio/city/sfx_car_pass.wav",
+    "type": "audio",
+    "tags": ["sfx", "traffic", "3d"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural passing vehicle whoosh",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural mono 3D SFX."
+      }
+    ]
+  },
+  {
+    "id": "sfx_horn_1",
+    "path": "audio/city/sfx_horn_1.wav",
+    "type": "audio",
+    "tags": ["sfx", "traffic", "3d"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural distant dual-tone car horn",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural mono 3D SFX."
+      }
+    ]
+  },
+  {
+    "id": "sfx_horn_2",
+    "path": "audio/city/sfx_horn_2.wav",
+    "type": "audio",
+    "tags": ["sfx", "traffic", "3d"],
+    "sources": [
+      {
+        "title": "NYC Ride procedural distant double-tap car horn",
+        "author": "NYC Ride",
+        "licence": "CC0-1.0",
+        "url": "tools/assets/audio/build_audio.py",
+        "changes": "Original procedural mono 3D SFX."
+      }
+    ]
+  }
+]

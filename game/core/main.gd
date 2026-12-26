@@ -15,6 +15,7 @@ var bike_visual: BikeVisual
 var rider_ik: RiderIK
 var bike_camera: BikeCamera
 var bike_audio: BikeAudio
+var city_audio: CityAudio
 var hud: RideHUD
 var pause_menu: PauseMenu
 var sun: DirectionalLight3D
@@ -104,6 +105,11 @@ func _ready() -> void:
 		pedestrian_manager.name = "PedestrianManager"
 		add_child(pedestrian_manager)
 		pedestrian_manager.setup(_world._road_graph, traffic_signals, bike)
+
+	city_audio = CityAudio.new()
+	city_audio.name = "CityAudio"
+	add_child(city_audio)
+	city_audio.setup(bike, traffic_manager, pedestrian_manager)
 
 	_finalize_spawn()
 
