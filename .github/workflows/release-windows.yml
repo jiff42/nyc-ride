@@ -1,0 +1,99 @@
+name: Build & Publish Windows Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Git tag to build and attach as a GitHub Pre-release"
+        required: true
+        default: "good-v0.3-weather-time"
+      title:
+        description: "Release title"
+        required: true
+        default: "NYC Ride v0.3 — Manhattan Playable Preview"
+      prerelease:
+        description: "Mark release as pre-release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout main (release docs & build scripts)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main_ref
+
+      - name: Checkout target tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          path: src
+
+      - name: Install Godot 4.8 + Windows x64 export templates
+        run: |
+          bash main_ref/tools/check/setup_linux.sh --no-wine --no-python
+
+      - name: Export Windows x64 ZIP (no Wine smoke in CI)
+        run: |
+          cp main_ref/tools/build/build_windows.sh src/tools/build/build_windows.sh
+          chmod +x src/tools/build/build_windows.sh
+          bash src/tools/build/build_windows.sh --no-smoke
+          unzip -t src/dist/NYC-Ride-Windows-x64.zip | tail -n 10
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load|ERROR:" src/build/import.log src/build/export.log; then
+            echo "Export logs contain errors"
+            exit 1
+          fi
+
+      - name: Stage release artifacts and compute SHA256SUMS.txt
+        run: |
+          mkdir -p release_out
+          cp src/dist/NYC-Ride-Windows-x64.zip release_out/
+          cp main_ref/README_中文.md main_ref/TEST_REPORT.md main_ref/CREDITS.md release_out/
+          (cd release_out && sha256sum NYC-Ride-Windows-x64.zip README_中文.md TEST_REPORT.md CREDITS.md > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt && cat SHA256SUMS.txt)
+          cat > release_out/NOTES.md <<EOF
+          # ${{ inputs.title }}
+
+          基于真实纽约曼哈顿地理数据的 3D 开放世界自行车骑行模拟器公开测试版（对应标签 \`${{ inputs.tag }}\`）。
+
+          ## 下载与快速开始（Windows 11）
+          1. 下载并完整解压 **\`NYC-Ride-Windows-x64.zip\`** 到任意文件夹（支持中文路径）。
+          2. 双击 **\`NYC Ride\\NYC Ride.exe\`** 即可启动。
+          3. 启动说明、渲染回退参数与完整按键表见 **\`README_中文.md\`**；测试报告与尚未在真实 Windows/MX450 验证项见 **\`TEST_REPORT.md\`**；全部第三方素材与地图数据署名/许可（ODbL 1.0 / CC BY 3.0 / CC BY 4.0 / CC0 / SIL OFL 1.1 / MIT）见 **\`CREDITS.md\`**；文件校验值见 **\`SHA256SUMS.txt\`**。
+
+          > 注：本 Release 由 GitHub Actions 直接从标签 \`${{ inputs.tag }}\` 干净构建并上传附件。
+          EOF
+
+      - name: Create or update GitHub Release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FLAGS=()
+          if [[ "${{ inputs.prerelease }}" == "true" ]]; then
+            FLAGS+=(--prerelease)
+          fi
+          if gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release edit "${{ inputs.tag }}" --repo "${{ github.repository }}" \
+              --title "${{ inputs.title }}" --notes-file release_out/NOTES.md "${FLAGS[@]}"
+            gh release upload "${{ inputs.tag }}" --repo "${{ github.repository }}" --clobber \
+              release_out/NYC-Ride-Windows-x64.zip \
+              release_out/README_中文.md \
+              release_out/TEST_REPORT.md \
+              release_out/CREDITS.md \
+              release_out/SHA256SUMS.txt
+          else
+            gh release create "${{ inputs.tag }}" --repo "${{ github.repository }}" \
+              --title "${{ inputs.title }}" --notes-file release_out/NOTES.md "${FLAGS[@]}" \
+              release_out/NYC-Ride-Windows-x64.zip \
+              release_out/README_中文.md \
+              release_out/TEST_REPORT.md \
+              release_out/CREDITS.md \
+              release_out/SHA256SUMS.txt
+          fi
+          gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" --json url,tagName,isPrerelease,assets
