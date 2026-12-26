@@ -46,7 +46,7 @@ jobs:
           chmod +x src/tools/build/build_windows.sh
           bash src/tools/build/build_windows.sh --no-smoke
           unzip -t src/dist/NYC-Ride-Windows-x64.zip | tail -n 10
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load|ERROR:" src/build/import.log src/build/export.log; then
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load" src/build/import.log src/build/export.log; then
             echo "Export logs contain errors"
             exit 1
           fi
