@@ -70,6 +70,10 @@ func _ready() -> void:
 	hud.setup(bike, bike_camera)
 	hud.set_sky_weather(sky_weather)
 	add_child(hud)
+	bike.boundary_reached.connect(func() -> void:
+		if hud:
+			hud.show_toast("前方道路施工封闭，已到达当前开放区域边界", 2.6)
+	)
 
 	var pause_scene := preload("res://ui/pause_menu.tscn")
 	pause_menu = pause_scene.instantiate() as PauseMenu

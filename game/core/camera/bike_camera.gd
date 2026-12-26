@@ -174,7 +174,9 @@ func _update_first_person(delta: float, looking_back: bool) -> void:
 	var cadence_amp := smoothstep(0.5, 4.0, speed) * (0.012 + d.sprint * 0.022) * shake
 	var bob_y := sin(d.crank_angle * 2.0) * cadence_amp + bike.body_sag * 0.65 * shake
 	var bob_x := sin(d.crank_angle) * cadence_amp * 0.9
-	var eye_pos := eye_xf.origin + bike_xf.basis.x * bob_x + Vector3.UP * bob_y
+	# Offset slightly forward and up to clear the jacket collar while framing the bars and cycling computer below.
+	var cockpit_offset := -bike_xf.basis.z * 0.12 + bike_xf.basis.y * 0.08
+	var eye_pos := eye_xf.origin + cockpit_offset + bike_xf.basis.x * bob_x + Vector3.UP * bob_y
 
 	# Braking forward pitch feel.
 	var target_brake_pitch := -clampf(maxf(d.front_brake, d.rear_brake) * 0.045, 0.0, 0.055) * shake
@@ -185,7 +187,7 @@ func _update_first_person(delta: float, looking_back: bool) -> void:
 	var base_euler := base_xf.basis.get_euler()
 	var lean := bike.render_lean()
 	var view_yaw := base_euler.y + (PI if looking_back else _fp_yaw)
-	var default_pitch := -0.32 if not looking_back else -0.08
+	var default_pitch := -0.38 if not looking_back else -0.08
 	var view_pitch := clampf(default_pitch + base_euler.x * 0.55 + _fp_pitch + _brake_pitch, -0.95, 0.75)
 	var view_roll := -lean * lean_factor
 

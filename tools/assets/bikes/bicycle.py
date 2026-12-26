@@ -691,10 +691,15 @@ class Bike:
         self.solid.append(box((.016, .008, .16), .002).turn(np.stack([X, -nn * 1.0, a], 1)).move(base + a * .06 - nn * .040).region(M["black"]))
 
     def kickstand(self):
-        a = self.rear + [-.062, .012, -.02]
-        b = a + [-.115, .13, -a[2] - .04]
-        self.solid.append(sweep([a, b], .0085, self.q(6)).region(M["black"]))
-        self.solid.append(box((.035, .012, .012), .004, b + [-.012, .012, .008]).region(M["black"]))
+        pivot = self.rear + np.array([-.062, .012, -.02])
+        a = np.zeros(3)
+        # Stowed forward (+y internal = -z Godot) tucked cleanly alongside the left chainstay.
+        b = np.array([-.015, .295, -.022])
+        parts = [
+            sweep([a, b], .0080, self.q(6)).region(M["black"]),
+            box((.032, .014, .012), .003, b + [-.006, .004, -.004]).region(M["black"]),
+        ]
+        return pivot, join(parts)
 
     def longtail(self):
         """Cargo deck, running boards and stand; returns optional load kits."""
@@ -730,7 +735,7 @@ class Bike:
 
     def build(self):
         s = self.s
-        self.kits, self.steer_cut = {}, []
+        self.kits, self.steer_cut, self.stand = {}, [], None
         self.saddle_mesh()
         self.frame()
         if s.detail >= .5:
@@ -746,8 +751,8 @@ class Bike:
             self.fenders()
         if "rack" in s.extras and s.detail >= .3:
             self.rack()
-        if "stand" in s.extras and s.detail >= .5:
-            self.kickstand()
+        if "stand" in s.extras and s.detail >= .35:
+            self.stand = self.kickstand()
         if "basket" in s.extras and s.detail >= .3:
             self.basket()
         if "guard" in s.extras and s.detail >= .3:
@@ -787,6 +792,9 @@ class Bike:
             lamp.append(self.lens(self.head, .0145, .0145).region(M["lens"]))
         sc.node(root)
         sc.node("Frame", {"Paint": mv(self.paintm), "Parts": mv(self.solid), "PartsCut": mv(self.cut)}, root)
+        if self.stand is not None:
+            stand_pivot, stand_mesh = self.stand
+            sc.node("Kickstand", {"Parts": stand_mesh}, root, stand_pivot + sh)
         if chain is not None:
             sc.node("Chain", {"Chain": chain.move(sh)}, root)
         sc.node("Steer", None, root, self.pivot + sh, self.R)

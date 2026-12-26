@@ -8,6 +8,7 @@ signal collided(strength: float)
 signal shifted(gear: int)
 signal bell_rung
 signal recovered
+signal boundary_reached
 
 const SUBSTEPS := 2
 const GROUND_MASK := 1
@@ -43,6 +44,7 @@ var _safe_spots: Array[Transform3D] = []
 var _safe_timer := 0.0
 var _grade_smooth := 0.0
 var _bump_cooldown := 0.0
+var _boundary_cooldown := 0.0
 var _previous := Transform3D.IDENTITY
 var _current := Transform3D.IDENTITY
 var _previous_lean := 0.0
@@ -125,16 +127,30 @@ func render_lean() -> float:
 
 func recover() -> void:
 	var spot := global_transform
+	var found := false
+	var world_active: bool = _world != null and _world.has_method("is_active") and _world.is_active()
 	# Prefer a spot some way back so the bike does not return to the same trouble.
 	for i in range(_safe_spots.size() - 1, -1, -1):
-		spot = _safe_spots[i]
-		if spot.origin.distance_to(global_position) > 4.0:
+		var cand := _safe_spots[i]
+		if world_active and _world.has_method("distance_to_missing_edge"):
+			if not _world.has_chunk_at(cand.origin) or _world.distance_to_missing_edge(cand.origin) < 2.0:
+				continue
+		spot = cand
+		found = true
+		if cand.origin.distance_to(global_position) > 4.0:
 			_safe_spots.resize(i + 1)
 			break
-	if _world and _world.has_method("nearest_road_point") and _safe_spots.is_empty():
-		var road: Dictionary = _world.nearest_road_point(global_position)
-		if not road.is_empty():
-			spot = Transform3D(Basis(Vector3.UP, road.heading), road.position)
+	if not found and _world:
+		if world_active and _world.has_method("nearest_playable_road_point"):
+			var road: Dictionary = _world.nearest_playable_road_point(global_position)
+			if not road.is_empty():
+				spot = Transform3D(Basis(Vector3.UP, road.heading), road.position)
+				found = true
+		elif _world.has_method("nearest_road_point"):
+			var road: Dictionary = _world.nearest_road_point(global_position)
+			if not road.is_empty():
+				spot = Transform3D(Basis(Vector3.UP, road.heading), road.position)
+				found = true
 	place(spot.origin + Vector3.UP * 0.1, spot.basis.get_euler().y)
 	recovered.emit()
 
@@ -186,7 +202,18 @@ func _physics_process(delta: float) -> void:
 	_previous_lean = dynamics.lean
 	if frozen:
 		return
-	if _world and _world.has_method("is_ready_at") and not _world.is_ready_at(global_position):
+	_boundary_cooldown = maxf(0.0, _boundary_cooldown - delta)
+	if _world and _world.has_method("is_active") and _world.is_active():
+		var state: int = _world.chunk_state_at(global_position)
+		if state == 2 or state == 3: # MISSING or FAILED
+			recover()
+			return
+		elif state == 1: # LOADING
+			return
+		if _world.has_method("distance_to_missing_edge") and _world.distance_to_missing_edge(global_position) < 12.0 and _boundary_cooldown <= 0.0:
+			_boundary_cooldown = 4.5
+			boundary_reached.emit()
+	elif _world and _world.has_method("is_ready_at") and not _world.is_ready_at(global_position):
 		return
 	if player_control:
 		_read_input(delta)
@@ -340,6 +367,9 @@ func _deflect(normal: Vector3, hit: KinematicCollision3D) -> void:
 		collided.emit(clampf(impact / 7.0, 0.05, 1.0))
 		_body_velocity -= minf(impact * 0.06, 0.4)
 	var body := hit.get_collider()
+	if body is Node and (body as Node).has_meta(&"map_boundary") and _boundary_cooldown <= 0.0:
+		_boundary_cooldown = 4.5
+		boundary_reached.emit()
 	if body is RigidBody3D:
 		(body as RigidBody3D).apply_central_impulse(-normal * impact * minf(body.mass, 40.0))
 	if into > 0.8:

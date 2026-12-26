@@ -19,7 +19,7 @@
      "changes": "Generated procedurally with atlas.py; tuned to 23,674 tris."
     }
    ],
-   "bytes": 2269996,
+   "bytes": 2270380,
    "tris": [
     23674
    ],
@@ -47,9 +47,9 @@
      "changes": "Generated procedurally with half-res atlas; tuned to 6,036 tris."
     }
    ],
-   "bytes": 744236,
+   "bytes": 749540,
    "tris": [
-    6036
+    6096
    ],
    "size_m": [
     0.709,

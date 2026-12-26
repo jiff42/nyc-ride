@@ -31,12 +31,18 @@ Owns `game/core`, `game/ui`, `tools/build`, project settings, merging into **mai
   - `RideHUD` & `PauseMenu`: compact top-left `时间 · 天气` pill (refreshed every 0.5 s); 940×610 pause card with scrollable left column adding **地点传送** (8 landmarks via `Main.teleport_to_landmark()`), **时间**, **手动时刻**, and **天气** (instant preview).
   - Verified: `ride_tests.tscn` `0 failed` (63/63), `build_manifest.py` `20 assets, 5.9 MB, 0 errors`, `check_godot.sh` `bad 0`, 5 Vulkan 1.4 Mobile screenshots inspected (`draws=56–74` / `164` pause, `prims=408k–661k`, `vram_mb=217.5–226.1 MB`).
 
+- **v0.3.1 (`develop/v0.4-visual-overhaul` critical fixes)**:
+  - `bicycle.py` + `bike_visual.gd`: `Kickstand` exported as independent stowed node (`23,674 / 6,096 / 1,870` tris); retracted while riding, smoothly deploys when parked (`holding && speed < 0.08`).
+  - `rider_ik.gd` + `bike_camera.gd`: grip wrist offset tightened (`+z 0.046, -y 0.008`), FP eye shifted forward/up (`-z 0.12, +y 0.08, pitch -0.38`) clearing jacket collar.
+  - `world.gd` + `bike.gd` + `main.gd`: strict `ChunkState` (`LOADED`/`LOADING`/`MISSING`/`FAILED`), `World.is_active()` guarding standalone `TestCourse`, velocity look-ahead preloading, safe `nearest_playable_road_point()` recovery, 14 km horizon ground skirt + 190-tower MultiMesh skyline ring, and inset `5.5 m` collision walls + visible NYC DOT orange-white barricades & cones along every missing chunk edge with Chinese HUD toast.
+  - Verified: `ride_tests.tscn` 63/63 (`0 failed`), `build_manifest.py` 0 errors, `check_godot.sh` `bad 0`, `BOUNDARY_TEST PASS`, Shots `01/02/04/10` visually inspected.
+
 ## Half done
-- Optional polish: pull FP cockpit view slightly back/down so handlebar, hands, and computer screen frame cleanly at the bottom edge; retail sign strip & east Columbus Circle grey patch polish.
+- Milestone 2 (`v0.4-alpha1`): rebuild Columbus Circle / Central Park South buildings, roads, street props, foliage, lighting, and fix grey ground patch.
 - Real-hardware checks unverified: i5-1135G7 + MX450 2GB FPS, Windows Vulkan launch, real Windows audio listening, 5-min manual ride test.
 
 ## Exact next step
-Expand props/vehicles (`T2-A2`) and real bike audio recordings, then Stage 4 local traffic/pedestrians/signals based on `roads.bin`.
+Execute **Milestone 2 (`v0.4-alpha1`)** on `develop/v0.4-visual-overhaul`: dramatic visual quality upgrade for Columbus Circle & Central Park South (ground/road asphalt, building facades/storefronts/signs/depth, street props density, foliage, sky/lighting/AO), followed by M3 (traffic & pedestrians) and M4 (BGM & real ambient/bike audio).
 
 ## Commands
 ```

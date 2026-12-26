@@ -37,6 +37,11 @@
     - `v03_pause_menu.png`：`164` draws, `507,807` prims, `223.7 MB` VRAM（暂停菜单无溢出）
   - 检查：`ride_tests.tscn` `0 failed`（63/63）、`build_manifest.py` `20 assets, 5.9 MB, 0 errors`、`check_godot.sh` `loaded { "glb": 20, "jpg": 9, "png": 19 } bad 0`。
   - **发布交付与环境恢复**：补齐 `README_中文.md`、`CREDITS.md`、`TEST_REPORT.md` 与 `SHA256SUMS.txt`；补充 4 张 `v0.3` 展示截图并打包 23 张引擎实机截图；升级 `tools/check/setup_linux.sh` 支持 `--check` / `--with-blender` / `--full` 一键环境检测与恢复；修复 `tools/build/build_windows.sh` `--no-smoke` 退出码。
+- **v0.3.1 关键问题修复（`develop/v0.4-visual-overhaul`）**：
+  - **独立可收起脚撑**：重构 `tools/assets/bikes/bicycle.py` `kickstand()` 为独立 `Kickstand` 子节点（默认收起贴合左后下叉），重导 `bike_city*.glb`（`23,674 / 6,096 / 1,870` 面，`build_manifest.py` 0 errors，`check_godot.sh` `bad 0`）；`bike_visual.gd` 在骑行时完全收起、仅停驻时平滑展开。
+  - **握把 IK 与第一人称机位**：`rider_ik.gd` 手腕目标向后/向下微调贴合车把；`bike_camera.gd` 第一人称机位前移/上移消除肩领穿帮（后续 M2 进一步拉出车把与码表构图）。
+  - **防掉出地图与边界封闭**：`world.gd` 新增 `ChunkState`（`LOADED`/`LOADING`/`MISSING`/`FAILED`）、`is_active()`（保护独立测试场景）、速度前瞻预加载、`nearest_playable_road_point()`、14 km 地平线地形衬底 + 190 座远景轮廓环（1 draw call）、以及全部缺失分块边缘内缩 `5.5 m` 处的物理阻挡墙与 NYC 橙白条纹施工路障 + 交通锥（`MultiMesh`）；`bike.gd` 接入安全恢复与边界中文提示。
+  - **验证**：`ride_tests.tscn` `RIDE TESTS: 0 failed`（63/63）；无头全速撞边界压测 `BOUNDARY_TEST PASS pos=(-11.1, 24.46, -249.16) speed=0.00 boundary_events=2 recover_events=0`；10 机位 `01/02/04/10` 实拍人工复核通过。
 
 ## 3. 已知待打磨与未验证项
 

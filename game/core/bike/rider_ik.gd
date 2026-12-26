@@ -343,7 +343,9 @@ func _target_grip_world(left: bool) -> Vector3:
 	if bike_visual:
 		var marker := bike_visual.grip_l() if left else bike_visual.grip_r()
 		if marker:
-			return marker.global_position
+			# Pull the wrist target slightly back toward the rider and down so the palm wraps around the grip.
+			var b := bike_visual.global_basis
+			return marker.global_position + b.z * 0.046 - b.y * 0.008
 	var side := -0.29 if left else 0.29
 	return global_transform * Vector3(side, 1.04, -0.34)
 

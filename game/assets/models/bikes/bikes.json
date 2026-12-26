@@ -34,7 +34,7 @@
    0.4
   ],
   "tris": 23674,
-  "bytes": 2269996
+  "bytes": 2270380
  },
  "bike_city_lod1": {
   "wheel_radius_m": 0.34,
@@ -67,8 +67,8 @@
    0.33,
    0.4
   ],
-  "tris": 6036,
-  "bytes": 744236
+  "tris": 6096,
+  "bytes": 749540
  },
  "bike_city_lod2": {
   "wheel_radius_m": 0.34,

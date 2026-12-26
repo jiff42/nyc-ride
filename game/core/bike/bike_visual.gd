@@ -17,6 +17,7 @@ const RIG_NAMES: Array[StringName] = [
 	&"BrakeLeverL", &"BrakeLeverR", &"BellLever",
 	&"ComputerScreen", &"GripL", &"GripR",
 	&"Chain", &"SaddleTop", &"LightFront", &"LightRear",
+	&"Kickstand",
 ]
 
 @export var model_path := DEFAULT_MODEL_PATH
@@ -32,6 +33,7 @@ var _chain_material: Material
 var _chain_uv_offset := 0.0
 var _last_crank_angle := 0.0
 var _bell_pulse := 0.0
+var _kickstand_deploy := 0.0
 
 var _computer_viewport: SubViewport
 var _computer_speed_lbl: Label
@@ -119,7 +121,7 @@ func load_model(path: String) -> bool:
 		_collect_paint_materials(extra)
 		var map := {}
 		var rest := {}
-		for rig_name: StringName in [&"Steer", &"WheelFront", &"WheelRear", &"Crank", &"PedalL", &"PedalR"]:
+		for rig_name: StringName in [&"Steer", &"WheelFront", &"WheelRear", &"Crank", &"PedalL", &"PedalR", &"Kickstand"]:
 			var n := _find_node(extra, rig_name)
 			if n:
 				map[rig_name] = n
@@ -415,6 +417,13 @@ func _update_parts(delta: float) -> void:
 	_apply_basis(&"BrakeLeverL", Basis(Vector3.UP, -d.rear_brake * MAX_BRAKE_LEVER_RAD))
 	_apply_basis(&"BrakeLeverR", Basis(Vector3.UP, d.front_brake * MAX_BRAKE_LEVER_RAD))
 
+	var parked := d.holding and absf(d.speed) < 0.08 and d.in_pedal < 0.05
+	var stand_target := 1.0 if parked else 0.0
+	_kickstand_deploy = lerpf(_kickstand_deploy, stand_target, 1.0 - exp(-14.0 * delta))
+	# Stowed (0.0) points forward along left chainstay (-Z); deployed (1.0) swings down (-X/+Y->-Y) and slightly left (-X).
+	var stand_rot := Basis(Vector3.RIGHT, -deg_to_rad(82.0) * _kickstand_deploy) * Basis(Vector3.BACK, -deg_to_rad(18.0) * _kickstand_deploy)
+	_apply_basis(&"Kickstand", stand_rot)
+
 	if _bell_pulse > 0.0:
 		_bell_pulse = maxf(0.0, _bell_pulse - delta * 6.5)
 		_apply_basis(&"BellLever", Basis(Vector3.UP, sin(_bell_pulse * PI) * deg_to_rad(28.0)))
@@ -434,6 +443,8 @@ func _update_parts(delta: float) -> void:
 			(map[&"PedalL"] as Node3D).basis = (rest[&"PedalL"] as Basis) * pedal_counter
 		if map.has(&"PedalR"):
 			(map[&"PedalR"] as Node3D).basis = (rest[&"PedalR"] as Basis) * pedal_counter
+		if map.has(&"Kickstand"):
+			(map[&"Kickstand"] as Node3D).basis = (rest[&"Kickstand"] as Basis) * stand_rot
 
 	if _chain_material:
 		var crank_delta := fposmod(d.crank_angle - _last_crank_angle + PI, TAU) - PI
