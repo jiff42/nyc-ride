@@ -338,7 +338,7 @@
      "changes": "Generated procedurally with mottled bark and alpha-mask leaf cards."
     }
    ],
-   "bytes": 143040,
+   "bytes": 246396,
    "tris": [
     586
    ],
@@ -367,7 +367,7 @@
      "changes": "Simplified LOD1 tree mesh."
     }
    ],
-   "bytes": 121908,
+   "bytes": 225268,
    "tris": [
     185
    ],
@@ -396,7 +396,7 @@
      "changes": "Crossed-card impostor (4 tris)."
     }
    ],
-   "bytes": 9488,
+   "bytes": 112848,
    "tris": [
     4
    ],
@@ -425,7 +425,7 @@
      "changes": "Generated procedurally vase-shaped elm with bark and alpha-mask leaf cards."
     }
    ],
-   "bytes": 144976,
+   "bytes": 237776,
    "tris": [
     762
    ],
@@ -454,7 +454,7 @@
      "changes": "Simplified LOD1 elm mesh."
     }
    ],
-   "bytes": 117892,
+   "bytes": 210696,
    "tris": [
     185
    ],
@@ -483,7 +483,7 @@
      "changes": "Crossed-card impostor (4 tris)."
     }
    ],
-   "bytes": 8724,
+   "bytes": 101528,
    "tris": [
     4
    ],
@@ -491,6 +491,472 @@
     14.72,
     15.12,
     14.72
+   ],
+   "group": "props"
+  },
+  {
+   "id": "signal_mast",
+   "path": "models/props/signal_mast.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "traffic",
+    "lighting",
+    "lod0"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural cantilevered traffic signal mast (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Generated procedurally in Blender 4.5 (yellow mast, 3-lens signal head, ped box, green street blade)."
+    }
+   ],
+   "bytes": 30716,
+   "tris": [
+    340
+   ],
+   "size_m": [
+    1.4,
+    6.23,
+    3.371
+   ],
+   "group": "props"
+  },
+  {
+   "id": "signal_mast_lod1",
+   "path": "models/props/signal_mast_lod1.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "traffic",
+    "lighting",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural cantilevered traffic signal mast (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Simplified LOD1 mesh generated procedurally."
+    }
+   ],
+   "bytes": 15624,
+   "tris": [
+    102
+   ],
+   "size_m": [
+    0.37,
+    6.2,
+    3.334
+   ],
+   "group": "props"
+  },
+  {
+   "id": "trash_basket",
+   "path": "models/props/trash_basket.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "kerbside",
+    "lod0"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural wire-mesh litter basket (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Generated procedurally in Blender 4.5 (dark-green NYC wire-mesh basket)."
+    }
+   ],
+   "bytes": 23736,
+   "tris": [
+    520
+   ],
+   "size_m": [
+    0.62,
+    0.9,
+    0.614
+   ],
+   "group": "props"
+  },
+  {
+   "id": "trash_basket_lod1",
+   "path": "models/props/trash_basket_lod1.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "kerbside",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural wire-mesh litter basket (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Simplified LOD1 mesh generated procedurally."
+    }
+   ],
+   "bytes": 2060,
+   "tris": [
+    24
+   ],
+   "size_m": [
+    0.6,
+    0.88,
+    0.52
+   ],
+   "group": "props"
+  },
+  {
+   "id": "bus_shelter",
+   "path": "models/props/bus_shelter.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "transit",
+    "lod0"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural glass bus shelter (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Generated procedurally in Blender 4.5 (dark steel frame, tinted glass, bench, generic abstract transit map)."
+    }
+   ],
+   "bytes": 26484,
+   "tris": [
+    252
+   ],
+   "size_m": [
+    4.06,
+    2.76,
+    1.793
+   ],
+   "group": "props"
+  },
+  {
+   "id": "bus_shelter_lod1",
+   "path": "models/props/bus_shelter_lod1.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "transit",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural glass bus shelter (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Simplified LOD1 mesh generated procedurally."
+    }
+   ],
+   "bytes": 18500,
+   "tris": [
+    144
+   ],
+   "size_m": [
+    4.06,
+    2.76,
+    1.793
+   ],
+   "group": "props"
+  },
+  {
+   "id": "subway_entrance",
+   "path": "models/props/subway_entrance.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "transit",
+    "lod0"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural NYC subway entrance (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Generated procedurally in Blender 4.5 (green cast-iron railings, twin globe posts, header sign beam)."
+    }
+   ],
+   "bytes": 50916,
+   "tris": [
+    664
+   ],
+   "size_m": [
+    2.92,
+    3.46,
+    3.91
+   ],
+   "group": "props"
+  },
+  {
+   "id": "subway_entrance_lod1",
+   "path": "models/props/subway_entrance_lod1.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "transit",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural NYC subway entrance (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Simplified LOD1 mesh generated procedurally."
+    }
+   ],
+   "bytes": 28268,
+   "tris": [
+    346
+   ],
+   "size_m": [
+    2.88,
+    3.46,
+    3.9
+   ],
+   "group": "props"
+  },
+  {
+   "id": "awning_store",
+   "path": "models/props/awning_store.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "storefront",
+    "lod0"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural storefront canvas awning (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Generated procedurally in Blender 4.5 (striped woven canvas canopy, valance, steel brackets)."
+    }
+   ],
+   "bytes": 106448,
+   "tris": [
+    60
+   ],
+   "size_m": [
+    3.6,
+    0.945,
+    1.25
+   ],
+   "group": "props"
+  },
+  {
+   "id": "awning_store_lod1",
+   "path": "models/props/awning_store_lod1.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "storefront",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural storefront canvas awning (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Simplified LOD1 mesh generated procedurally."
+    }
+   ],
+   "bytes": 102496,
+   "tris": [
+    6
+   ],
+   "size_m": [
+    3.6,
+    0.92,
+    1.25
+   ],
+   "group": "props"
+  },
+  {
+   "id": "bike_rack",
+   "path": "models/props/bike_rack.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "kerbside",
+    "lod0"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural hoop bike rack (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Generated procedurally in Blender 4.5 (dark-steel circular hoop rack)."
+    }
+   ],
+   "bytes": 9288,
+   "tris": [
+    242
+   ],
+   "size_m": [
+    0.78,
+    0.829,
+    0.22
+   ],
+   "group": "props"
+  },
+  {
+   "id": "bike_rack_lod1",
+   "path": "models/props/bike_rack_lod1.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "kerbside",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural hoop bike rack (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Simplified LOD1 mesh generated procedurally."
+    }
+   ],
+   "bytes": 4816,
+   "tris": [
+    84
+   ],
+   "size_m": [
+    0.741,
+    0.799,
+    0.22
+   ],
+   "group": "props"
+  },
+  {
+   "id": "muni_meter",
+   "path": "models/props/muni_meter.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "kerbside",
+    "lod0"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural parking pay station (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Generated procedurally in Blender 4.5 (grey/blue NYC muni-meter kiosk with solar cap)."
+    }
+   ],
+   "bytes": 7204,
+   "tris": [
+    84
+   ],
+   "size_m": [
+    0.36,
+    1.573,
+    0.32
+   ],
+   "group": "props"
+  },
+  {
+   "id": "muni_meter_lod1",
+   "path": "models/props/muni_meter_lod1.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "kerbside",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural parking pay station (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Simplified LOD1 mesh generated procedurally."
+    }
+   ],
+   "bytes": 4208,
+   "tris": [
+    36
+   ],
+   "size_m": [
+    0.36,
+    1.48,
+    0.32
+   ],
+   "group": "props"
+  },
+  {
+   "id": "cafe_table",
+   "path": "models/props/cafe_table.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "storefront",
+    "lod0"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural sidewalk cafe bistro set (LOD0)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Generated procedurally in Blender 4.5 (round marble table, 2 wood/iron chairs, canvas umbrella)."
+    }
+   ],
+   "bytes": 28808,
+   "tris": [
+    336
+   ],
+   "size_m": [
+    2.24,
+    2.38,
+    2.13
+   ],
+   "group": "props"
+  },
+  {
+   "id": "cafe_table_lod1",
+   "path": "models/props/cafe_table_lod1.glb",
+   "type": "model",
+   "tags": [
+    "prop",
+    "storefront",
+    "lod1"
+   ],
+   "sources": [
+    {
+     "title": "NYC Ride procedural sidewalk cafe bistro set (LOD1)",
+     "author": "NYC Ride",
+     "licence": "CC0-1.0",
+     "url": "tools/assets/props/build_props.py",
+     "changes": "Simplified LOD1 mesh generated procedurally."
+    }
+   ],
+   "bytes": 15740,
+   "tris": [
+    160
+   ],
+   "size_m": [
+    2.2,
+    2.38,
+    1.905
    ],
    "group": "props"
   },

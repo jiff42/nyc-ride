@@ -27,24 +27,26 @@ void fragment() {
 			float fw = max(fwidth(q.x), 1e-4);
 			a = clamp((hw - abs(q.x)) / fw + 0.5, 0.0, 1.0) * min(1.0, 2.0 * hw / fw + 0.15);
 		}
-		float wear = smoothstep(0.20, 0.52, grit + 0.42 - 0.34 * big);
-		a *= mix(0.45, 0.96, wear);
-		c *= 0.80 + 0.2 * grit;
+		float wear = smoothstep(0.22, 0.54, grit + 0.40 - 0.34 * big);
+		a *= mix(0.42, 0.94, wear);
+		c *= mix(vec3(0.84), vec3(0.96, 0.95, 0.92), grit);
 	} else if (kind == 2) {
-		// tyre tracks polished lighter, oil line darker in the lane centre
+		// Subtle dark wheel-track sheen and centre oil line (no bright grey stripes).
 		float x = abs(q.x);
-		float tr = exp(-pow((x - 0.82) / 0.30, 2.0));
-		float oil = exp(-pow(x / 0.42, 2.0));
-		c = mix(vec3(0.03), vec3(0.30), step(oil * 0.8, tr));
-		a = max(tr * 0.10, oil * 0.16) * (0.5 + big);
+		float tr = exp(-pow((x - 0.82) / 0.32, 2.0));
+		float oil = exp(-pow(x / 0.40, 2.0));
+		c = mix(vec3(0.014, 0.015, 0.017), vec3(0.048, 0.049, 0.052), smoothstep(oil * 0.85, oil * 0.85 + 0.15, tr));
+		a = max(tr * 0.04, oil * 0.11) * (0.45 + 0.55 * big);
+		rough = mix(0.72, 0.50, tr);
 	} else if (kind == 3) {
+		// Subtle tar-sealed asphalt utility repair patch.
 		vec2 e = vec2(hw, hl) - abs(q);
 		float r = min(e.x, e.y) - 0.05 * grit;
-		a = smoothstep(0.0, 0.03, r) * 0.80;
+		a = smoothstep(0.0, 0.05, r) * 0.34;
 		float s = fract(UV2.y * 7.31 + hw * 3.1);
-		c = mix(vec3(0.045), vec3(0.13, 0.13, 0.128), s) * (0.8 + 0.4 * grit);
-		c = mix(c, vec3(0.015), smoothstep(0.05, 0.02, r) * 0.7);
-		rough = 0.85;
+		c = mix(vec3(0.040, 0.041, 0.043), vec3(0.072, 0.071, 0.070), s) * (0.86 + 0.26 * grit);
+		c = mix(c, vec3(0.018), smoothstep(0.06, 0.02, r) * 0.55);
+		rough = 0.88;
 	} else if (kind == 4) {
 		float r = length(q);
 		a = 1.0 - smoothstep(hw - 0.005, hw + 0.01, r);
@@ -69,13 +71,13 @@ void fragment() {
 		a = 0.0;
 	}
 	float wet = nyc_wetness;
-	c *= mix(1.0, 0.65, wet);
+	c *= mix(1.0, 0.62, wet);
 	a *= 1.0 - nyc_snow * 0.75;
 	vec4 lm = lightmap(wp);
 	ALBEDO = c;
 	ALPHA = a;
-	ROUGHNESS = mix(rough, 0.18, wet);
-	SPECULAR = 0.4;
+	ROUGHNESS = mix(rough, 0.14, wet);
+	SPECULAR = mix(0.38, 0.68, wet);
 	AO = mix(0.35, 1.0, lm.a);
 	EMISSION = c * lm.rgb * nyc_night * 1.5;
 }

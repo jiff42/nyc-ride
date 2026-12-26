@@ -1,12 +1,20 @@
 """Generate priority NYC street props and trees (CC0 procedural, Blender 4.5).
 
 Outputs GLB models (LOD0 / LOD1 / optional LOD2) matching docs/world-asset-list.md:
-  - lamp_cobra    9.0 m  (<= 600 / 80 tris)
-  - lamp_park     3.6 m  (<= 800 / 80 tris)
-  - hydrant       0.8 m  (<= 600 / 60 tris)
-  - bench_park    1.8 m  (<= 800 / 100 tris)
-  - tree_plane   16.0 m  (<= 4000 / 900 / 12 tris, 1 bark + 1 alpha-mask leaf mat)
-  - tree_elm     18.0 m  (<= 4000 / 900 / 12 tris, 1 bark + 1 alpha-mask leaf mat)
+  - lamp_cobra      9.0 m  (<= 600 / 80 tris)
+  - lamp_park       3.6 m  (<= 800 / 80 tris)
+  - hydrant         0.8 m  (<= 600 / 60 tris)
+  - bench_park      1.8 m  (<= 800 / 100 tris)
+  - signal_mast     6.2 m  (<= 1200 / 220 tris)
+  - trash_basket    0.9 m  (<= 450 / 90 tris)
+  - bus_shelter     3.8 m  (<= 1200 / 260 tris)
+  - subway_entrance 4.2 m  (<= 1400 / 320 tris)
+  - awning_store    3.6 m  (<= 280 / 60 tris)
+  - bike_rack       0.85 m (<= 320 / 80 tris)
+  - muni_meter      1.55 m (<= 320 / 80 tris)
+  - cafe_table      2.35 m (<= 900 / 200 tris)
+  - tree_plane     16.0 m  (<= 4000 / 900 / 12 tris, 1 bark + 1 alpha-mask leaf mat)
+  - tree_elm       18.0 m  (<= 4000 / 900 / 12 tris, 1 bark + 1 alpha-mask leaf mat)
 
 Usage:
   blender --background --python-exit-code 1 --python tools/assets/props/build_props.py -- --out game/assets/models/props
@@ -271,41 +279,68 @@ def generate_bark_texture(path, base_rgb, patch_rgb, seed=1):
 
 def generate_leaf_card_texture(path, leaf_rgb_a, leaf_rgb_b, seed=1):
     rng = random.Random(seed)
-    w, h = 256, 256
+    w, h = 512, 512
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     rgba = np.zeros((h, w, 4), dtype=np.uint8)
-    # Central twig
-    twig = (np.abs(xx - w * 0.5) < 2.2) & (yy > 34) & (yy < h - 8)
-    rgba[twig] = (78, 60, 40, 255)
-    # Rich leafy sprig cluster using rotated elliptical leaf masks
-    for _ in range(56):
+
+    # Branching central twig + secondary shoots
+    main_x = w * 0.5 + np.sin((yy / h) * math.pi * 1.4 + seed) * 14.0
+    twig = (np.abs(xx - main_x) < 4.0) & (yy > 54) & (yy < h - 10)
+    rgba[twig] = (72, 55, 36, 255)
+    for sy_frac, side, ang_d in ((0.76, -1, 0.58), (0.64, 1, 0.52), (0.50, -1, 0.62), (0.38, 1, 0.56), (0.28, -1, 0.45)):
+        y0 = h * sy_frac
+        x0 = float(w * 0.5 + math.sin(sy_frac * math.pi * 1.4 + seed) * 14.0)
+        dx_s = xx - x0
+        dy_s = yy - y0
+        ux = dx_s * side * math.cos(ang_d) - dy_s * math.sin(ang_d)
+        vy = dx_s * side * math.sin(ang_d) + dy_s * math.cos(ang_d)
+        shoot = (ux > 0) & (ux < 155) & (np.abs(vy) < 2.6 * (1.0 - ux / 210.0))
+        rgba[shoot] = (78, 60, 40, 255)
+
+    # Multi-layered serrated leaf cluster with sunlit outer & shaded inner depth
+    for i in range(96):
         ang = rng.uniform(0, math.tau)
-        rad = (rng.random() ** 0.58) * 90.0
+        rad_n = rng.random() ** 0.62
+        rad = rad_n * 188.0
         cx = w * 0.5 + math.cos(ang) * rad * 0.94
-        cy = h * 0.48 + math.sin(ang) * rad * 0.86
-        if cx < 22 or cx > w - 22 or cy < 22 or cy > h - 24:
+        cy = h * 0.47 + math.sin(ang) * rad * 0.88
+        if cx < 38 or cx > w - 38 or cy < 36 or cy > h - 44:
             continue
-        rx = rng.uniform(16.0, 29.0)
-        ry = rng.uniform(10.0, 19.0)
-        la = rng.uniform(0, math.tau)
+        rx = rng.uniform(28.0, 52.0)
+        ry = rng.uniform(17.0, 32.0)
+        la = ang + rng.uniform(-0.75, 0.75)
         ca, sa = math.cos(la), math.sin(la)
         dx = xx - cx
         dy = yy - cy
         u = dx * ca + dy * sa
         v = -dx * sa + dy * ca
-        # Slightly pointed oval leaf silhouette
-        ell = (u / rx) ** 2 + (v / (ry * (1.0 - 0.25 * np.clip(np.abs(u) / rx, 0, 1)))) ** 2
+        # Serrated pointed-ovate silhouette
+        u_norm = np.clip(u / rx, -1.0, 1.0)
+        theta = np.arctan2(v, u)
+        serr = 1.0 + 0.095 * np.sin(theta * 11.0 + i)
+        taper = 1.0 - 0.30 * np.abs(u_norm) - 0.14 * u_norm
+        ell = (u / (rx * serr)) ** 2 + (v / np.maximum(ry * taper * serr, 2.0)) ** 2
         mask = ell <= 1.0
+
+        # Depth shading: inner leaves cooler/darker, outer sunlit tips brighter/warmer
         t = rng.random()
-        shade = rng.uniform(0.86, 1.12)
-        col = (
-            min(255, int((leaf_rgb_a[0] * (1 - t) + leaf_rgb_b[0] * t) * shade)),
-            min(255, int((leaf_rgb_a[1] * (1 - t) + leaf_rgb_b[1] * t) * shade)),
-            min(255, int((leaf_rgb_a[2] * (1 - t) + leaf_rgb_b[2] * t) * shade)),
-            255,
-        )
-        rgba[mask] = col
-    # Bleed colour into transparent texels to avoid dark mipmap fringes
+        depth_shade = 0.68 + 0.40 * rad_n + 0.12 * (1.0 - cy / h)
+        local_var = rng.uniform(0.90, 1.12)
+        shade = depth_shade * local_var
+        vein = np.exp(-((v / 2.2) ** 2)) * (u > -rx * 0.7) * (u < rx * 0.75)
+        tip_grad = 0.86 + 0.24 * np.clip(u_norm * 0.5 + 0.5, 0.0, 1.0)
+        base_r = leaf_rgb_a[0] * (1 - t) + leaf_rgb_b[0] * t
+        base_g = leaf_rgb_a[1] * (1 - t) + leaf_rgb_b[1] * t
+        base_b = leaf_rgb_a[2] * (1 - t) + leaf_rgb_b[2] * t
+        r_ch = np.clip((base_r * shade * tip_grad + vein * 18.0), 0, 255).astype(np.uint8)
+        g_ch = np.clip((base_g * shade * tip_grad + vein * 24.0), 0, 255).astype(np.uint8)
+        b_ch = np.clip((base_b * shade * tip_grad + vein * 8.0), 0, 255).astype(np.uint8)
+        rgba[mask, 0] = r_ch[mask]
+        rgba[mask, 1] = g_ch[mask]
+        rgba[mask, 2] = b_ch[mask]
+        rgba[mask, 3] = 255
+
+    # Bleed colour into transparent texels to eliminate dark mipmap fringes
     opaque = rgba[:, :, 3] > 20
     if opaque.any():
         mean_col = rgba[opaque, :3].mean(axis=0).astype(np.uint8)
@@ -552,6 +587,368 @@ def build_tree(out_dir, tex_dir, name, height, trunk_h, crown_r, vase=False, see
     finalize_and_export(bm, [leaf_mat], f"{name}_lod2", out_dir / f"{name}_lod2.glb")
 
 
+def generate_awning_texture(path, color_a=(22, 68, 48), color_b=(218, 210, 188), stripe_w=24, seed=7):
+    rng = np.random.default_rng(seed)
+    w, h = 256, 256
+    x = np.arange(w)[None, :]
+    y = np.arange(h)[:, None]
+    stripe = ((x // stripe_w) % 2) == 0
+    arr = np.where(stripe[:, :, None], np.array(color_a, dtype=np.float32), np.array(color_b, dtype=np.float32))
+    # Subtle woven canvas micro-texture and mild weather darkening near top/bottom hem
+    weave = (np.sin(x * 1.8) * 0.5 + np.sin(y * 1.8) * 0.5) * 4.5
+    hem = 0.88 + 0.14 * np.sin(np.clip(y / h, 0.0, 1.0) * math.pi)
+    noise = rng.normal(0.0, 3.5, (h, w, 1))
+    arr = np.clip((arr + weave[:, :, None] + noise) * hem[:, :, None], 0, 255)
+    rgba = np.ones((h, w, 4), dtype=np.uint8) * 255
+    rgba[:, :, :3] = arr.astype(np.uint8)
+    _save_rgba_png(path, rgba)
+
+
+def generate_poster_texture(path):
+    w, h = 256, 384
+    arr = np.zeros((h, w, 3), dtype=np.uint8)
+    arr[:] = (228, 224, 214)
+    # Dark header band
+    arr[0:52, :] = (24, 34, 48)
+    arr[52:60, :] = (212, 162, 42)
+    # Stylized generic abstract transit lines (no real logos)
+    arr[90:340, 28:40] = (46, 128, 86)
+    arr[90:340, 62:74] = (206, 62, 48)
+    arr[110:330, 110:122] = (42, 92, 178)
+    arr[150:162, 28:224] = (212, 162, 42)
+    arr[236:248, 28:224] = (46, 128, 86)
+    arr[354:372, 24:232] = (42, 52, 68)
+    # Station dots
+    yy, xx = np.mgrid[0:h, 0:w]
+    for cx, cy in ((34, 156), (68, 156), (116, 156), (186, 156), (34, 242), (116, 242), (196, 242)):
+        m = ((xx - cx) ** 2 + (yy - cy) ** 2) <= 10 ** 2
+        arr[m] = (246, 246, 244)
+        mi = ((xx - cx) ** 2 + (yy - cy) ** 2) <= 5 ** 2
+        arr[mi] = (24, 34, 48)
+    rgba = np.ones((h, w, 4), dtype=np.uint8) * 255
+    rgba[:, :, :3] = arr
+    _save_rgba_png(path, rgba)
+
+
+def add_uv_box(bm, center, size, rot=None, mat_index=0, uv_scale=(1.0, 1.0)):
+    uv_layer = bm.loops.layers.uv.verify()
+    sx, sy, sz = size
+    m = Matrix.Translation(center)
+    if rot is not None:
+        m = m @ rot.to_4x4()
+    m = m @ Matrix.Diagonal((sx, sy, sz, 1.0))
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=m)
+    verts = set(res["verts"])
+    for f in bm.faces:
+        if all(v in verts for v in f.verts):
+            f.material_index = mat_index
+            f.smooth = False
+            n = f.normal
+            ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+            for lp in f.loops:
+                co = lp.vert.co - center
+                if az >= ax and az >= ay:
+                    u, v = co.x / max(sx, 1e-4) + 0.5, co.y / max(sy, 1e-4) + 0.5
+                elif ax >= ay:
+                    u, v = co.y / max(sy, 1e-4) + 0.5, co.z / max(sz, 1e-4) + 0.5
+                else:
+                    u, v = co.x / max(sx, 1e-4) + 0.5, co.z / max(sz, 1e-4) + 0.5
+                lp[uv_layer].uv = (u * uv_scale[0], v * uv_scale[1])
+
+
+def build_signal_mast(out_dir):
+    """6.2 m NYC yellow cantilevered traffic signal pole, 3-lens head, ped box & street blade."""
+    for lod, segs in (("", 8), ("_lod1", 5)):
+        clear_scene()
+        pole_yellow = make_pbr_mat("SignalYellow", (0.78, 0.58, 0.08, 1.0), metallic=0.45, roughness=0.42)
+        housing_dark = make_pbr_mat("SignalHousing", (0.14, 0.16, 0.14, 1.0), metallic=0.55, roughness=0.48)
+        red_l = make_pbr_mat("LensRed", (0.95, 0.16, 0.10, 1.0), roughness=0.2, emission=(1.0, 0.18, 0.10, 1.0), emission_strength=1.4)
+        amber_l = make_pbr_mat("LensAmber", (0.92, 0.62, 0.08, 1.0), roughness=0.2, emission=(0.95, 0.65, 0.10, 1.0), emission_strength=0.18)
+        green_l = make_pbr_mat("LensGreen", (0.12, 0.88, 0.42, 1.0), roughness=0.2, emission=(0.14, 0.92, 0.44, 1.0), emission_strength=1.2)
+        blade_mat = make_pbr_mat("StreetBlade", (0.07, 0.31, 0.18, 1.0), metallic=0.2, roughness=0.46)
+        bm = bmesh.new()
+        prof = [
+            (0.22, 0.0), (0.22, 0.08), (0.16, 0.14), (0.14, 0.68), (0.105, 0.78),
+            (0.085, 3.8), (0.072, 5.95), (0.055, 6.20), (0.0, 6.23),
+        ] if lod == "" else [(0.19, 0.0), (0.11, 0.7), (0.07, 6.20)]
+        add_lathe(bm, prof, segs=segs, mat_index=0, smooth=True)
+        # Cantilever arm extending over road (-Y)
+        arm_pts = [Vector((0, 0, 5.55)), Vector((0, -1.6, 5.82)), Vector((0, -3.15, 5.86))] if lod == "" else [Vector((0, 0, 5.60)), Vector((0, -3.15, 5.86))]
+        add_tube(bm, arm_pts, [0.068, 0.056, 0.046] if lod == "" else [0.064, 0.046], segs=max(4, segs - 2), cap_end=True, mat_index=0)
+        # Primary suspended 3-lens head at tip of arm
+        head_c = Vector((0, -2.85, 5.26))
+        add_box(bm, head_c, (0.36, 0.28, 0.96), mat_index=0)
+        add_box(bm, head_c + Vector((0, -0.02, 0.0)), (0.30, 0.26, 0.88), mat_index=1)
+        for dz, mi in ((0.28, 2), (0.0, 3), (-0.28, 4)):
+            add_box(bm, head_c + Vector((0, -0.14, dz)), (0.20, 0.05, 0.20), mat_index=mi)
+            if lod == "":
+                add_box(bm, head_c + Vector((0, -0.21, dz + 0.09)), (0.22, 0.14, 0.03), mat_index=1)
+        # Lower side-mounted pole signal head (facing -Y) + pedestrian box
+        if lod == "":
+            add_box(bm, Vector((0.20, -0.02, 3.65)), (0.28, 0.24, 0.78), mat_index=0)
+            add_box(bm, Vector((0.20, -0.13, 3.90)), (0.16, 0.04, 0.16), mat_index=2)
+            add_box(bm, Vector((0.20, -0.13, 3.65)), (0.16, 0.04, 0.16), mat_index=3)
+            add_box(bm, Vector((0.20, -0.13, 3.40)), (0.16, 0.04, 0.16), mat_index=4)
+            # Pedestrian walk/don't-walk box
+            add_box(bm, Vector((-0.24, -0.02, 2.55)), (0.30, 0.22, 0.34), mat_index=1)
+            add_box(bm, Vector((-0.24, -0.14, 2.55)), (0.22, 0.02, 0.26), mat_index=3)
+            # Green NYC street name blade
+            add_box(bm, Vector((0.0, -0.78, 5.20)), (0.04, 1.15, 0.24), mat_index=5)
+            add_box(bm, Vector((0.52, 0.0, 5.20)), (0.98, 0.04, 0.24), mat_index=5)
+        else:
+            add_box(bm, Vector((0.0, -0.72, 5.20)), (0.05, 1.05, 0.24), mat_index=5)
+        finalize_and_export(bm, [pole_yellow, housing_dark, red_l, amber_l, green_l, blade_mat], "signal_mast", out_dir / f"signal_mast{lod}.glb")
+
+
+def build_trash_basket(out_dir):
+    """0.9 m dark-green NYC wire-mesh litter basket."""
+    for lod, segs, n_ribs in (("", 10, 8), ("_lod1", 6, 0)):
+        clear_scene()
+        green_wire = make_pbr_mat("BasketGreen", (0.09, 0.22, 0.13, 1.0), metallic=0.68, roughness=0.48)
+        liner_dark = make_pbr_mat("BasketLiner", (0.06, 0.06, 0.07, 1.0), metallic=0.05, roughness=0.72)
+        bm = bmesh.new()
+        if lod == "":
+            # Bottom ring & recessed dark inner liner
+            add_lathe(bm, [(0.0, 0.0), (0.22, 0.0), (0.225, 0.06), (0.28, 0.80), (0.0, 0.78)], segs=segs, mat_index=1, smooth=True)
+            # Horizontal reinforcing rings
+            for rz, rr in ((0.06, 0.235), (0.30, 0.252), (0.56, 0.270), (0.82, 0.295)):
+                pts = [Vector((rr * math.cos(a), rr * math.sin(a), rz)) for a in [i * math.tau / segs for i in range(segs + 1)]]
+                add_tube(bm, pts, [0.015] * len(pts), segs=4, mat_index=0)
+            # Vertical cage bars
+            for i in range(n_ribs):
+                a = i * math.tau / n_ribs
+                p0 = Vector((0.23 * math.cos(a), 0.23 * math.sin(a), 0.02))
+                p1 = Vector((0.295 * math.cos(a), 0.295 * math.sin(a), 0.86))
+                add_tube(bm, [p0, p1], [0.012, 0.012], segs=4, cap_end=True, mat_index=0)
+            # Top flared rim collar
+            add_lathe(bm, [(0.275, 0.80), (0.31, 0.87), (0.295, 0.90), (0.255, 0.86)], segs=segs, mat_index=0, smooth=True)
+        else:
+            add_lathe(bm, [(0.0, 0.0), (0.23, 0.0), (0.30, 0.88), (0.0, 0.84)], segs=segs, mat_index=0, smooth=True)
+        finalize_and_export(bm, [green_wire, liner_dark], "trash_basket", out_dir / f"trash_basket{lod}.glb")
+
+
+def build_bus_shelter(out_dir, tex_dir):
+    """3.8 m NYC dark-steel & glass transit shelter with bench and transit map poster."""
+    poster_path = Path(tex_dir) / "shelter_poster.png"
+    generate_poster_texture(poster_path)
+    for lod in ("", "_lod1"):
+        clear_scene()
+        steel = make_pbr_mat("ShelterSteel", (0.12, 0.14, 0.15, 1.0), metallic=0.82, roughness=0.38)
+        glass = make_pbr_mat("ShelterGlass", (0.62, 0.74, 0.78, 1.0), metallic=0.10, roughness=0.10)
+        glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.42
+        if hasattr(glass, "blend_method"):
+            glass.blend_method = "BLEND"
+        wood = make_pbr_mat("ShelterWood", (0.36, 0.25, 0.16, 1.0), metallic=0.0, roughness=0.72)
+        poster = make_tex_mat("ShelterPoster", poster_path, roughness=0.35)
+        bm = bmesh.new()
+        w = 3.8
+        d = 1.45
+        h = 2.55
+        # Corner and rear structural posts
+        post_xs = (-1.82, -0.60, 0.60, 1.82) if lod == "" else (-1.82, 1.82)
+        for px in post_xs:
+            add_box(bm, Vector((px, 0.62, h * 0.5)), (0.09, 0.09, h), mat_index=0)
+        # Front roof support posts at ends
+        for px in (-1.82, 1.82):
+            add_box(bm, Vector((px, -0.62, h * 0.5)), (0.09, 0.09, h), mat_index=0)
+        # Gently arched cantilevered roof
+        roof_tilt = Matrix.Rotation(math.radians(-4), 3, "X")
+        add_box(bm, Vector((0.0, 0.0, h + 0.08)), (w + 0.24, d + 0.34, 0.10), rot=roof_tilt, mat_index=0)
+        add_box(bm, Vector((0.0, -0.78, h + 0.14)), (w + 0.26, 0.09, 0.14), mat_index=0)
+        # Back tinted glass panels & top/bottom mullions
+        add_box(bm, Vector((0.0, 0.62, 1.32)), (w - 0.16, 0.03, 1.98), mat_index=1)
+        add_box(bm, Vector((0.0, 0.62, 0.28)), (w - 0.16, 0.07, 0.06), mat_index=0)
+        add_box(bm, Vector((0.0, 0.62, 2.34)), (w - 0.16, 0.07, 0.06), mat_index=0)
+        # Left end illuminated poster adbox (faces -X / +X)
+        add_box(bm, Vector((-1.82, 0.0, 1.24)), (0.14, 1.18, 1.72), mat_index=0)
+        add_uv_box(bm, Vector((-1.82, 0.0, 1.24)), (0.16, 1.04, 1.54), mat_index=3)
+        # Right end partial windbreak glass
+        if lod == "":
+            add_box(bm, Vector((1.82, 0.0, 1.30)), (0.03, 1.12, 1.92), mat_index=1)
+        # Wooden bench inside shelter
+        if lod == "":
+            for bx in (-1.05, 0.0, 1.05):
+                add_box(bm, Vector((bx, 0.30, 0.24)), (0.05, 0.38, 0.44), mat_index=0)
+            for i in range(4):
+                add_box(bm, Vector((0.0, 0.14 + i * 0.10, 0.47)), (2.40, 0.08, 0.04), mat_index=2)
+        else:
+            add_box(bm, Vector((0.0, 0.30, 0.46)), (2.40, 0.38, 0.06), mat_index=2)
+        finalize_and_export(bm, [steel, glass, wood, poster], "bus_shelter", out_dir / f"bus_shelter{lod}.glb")
+
+
+def build_subway_entrance(out_dir):
+    """Classic NYC green cast-iron subway entrance railing + twin globe entrance posts."""
+    for lod, segs in (("", 8), ("_lod1", 5)):
+        clear_scene()
+        iron = make_pbr_mat("SubwayGreen", (0.08, 0.23, 0.14, 1.0), metallic=0.68, roughness=0.44)
+        stone = make_pbr_mat("SubwayCurb", (0.48, 0.47, 0.44, 1.0), metallic=0.0, roughness=0.86)
+        globe_g = make_pbr_mat("SubwayGlobeGreen", (0.18, 0.72, 0.34, 1.0), roughness=0.18,
+                               emission=(0.18, 0.85, 0.38, 1.0), emission_strength=0.95)
+        sign_dark = make_pbr_mat("SubwaySign", (0.05, 0.06, 0.07, 1.0), metallic=0.15, roughness=0.38)
+        bm = bmesh.new()
+        hw, d = 1.25, 3.6
+        # Low granite curb parapet around 3 sides (open toward -Y entry)
+        add_box(bm, Vector((-hw, 0.0, 0.14)), (0.20, d, 0.28), mat_index=1)
+        add_box(bm, Vector((hw, 0.0, 0.14)), (0.20, d, 0.28), mat_index=1)
+        add_box(bm, Vector((0.0, d * 0.5, 0.14)), (hw * 2 + 0.20, 0.20, 0.28), mat_index=1)
+        # Dark recessed stairwell floor slab so it never looks hollow
+        add_box(bm, Vector((0.0, 0.1, 0.03)), (hw * 2 - 0.18, d - 0.20, 0.06), mat_index=3)
+        # Green cast-iron perimeter railing
+        rail_h = 1.12
+        for sx in (-hw, hw):
+            add_box(bm, Vector((sx, 0.0, rail_h)), (0.08, d, 0.07), mat_index=0)
+            add_box(bm, Vector((sx, 0.0, 0.34)), (0.06, d, 0.05), mat_index=0)
+            n_pickets = 11 if lod == "" else 3
+            for i in range(n_pickets):
+                py = -d * 0.46 + (i / max(1, n_pickets - 1)) * d * 0.92
+                add_box(bm, Vector((sx, py, 0.72)), (0.04, 0.04, 0.80), mat_index=0)
+        # Back rail
+        add_box(bm, Vector((0.0, d * 0.5, rail_h)), (hw * 2 + 0.08, 0.08, 0.07), mat_index=0)
+        add_box(bm, Vector((0.0, d * 0.5, 0.34)), (hw * 2 + 0.08, 0.06, 0.05), mat_index=0)
+        if lod == "":
+            for i in range(7):
+                px = -hw + 0.2 + i * ((hw * 2 - 0.4) / 6.0)
+                add_box(bm, Vector((px, d * 0.5, 0.72)), (0.04, 0.04, 0.80), mat_index=0)
+        # Twin front entrance posts + glowing green glass globes + dark header sign
+        front_y = -d * 0.5
+        for sx in (-hw, hw):
+            add_box(bm, Vector((sx, front_y, 1.50)), (0.14, 0.14, 3.00), mat_index=0)
+            add_box(bm, Vector((sx, front_y, 3.02)), (0.20, 0.20, 0.10), mat_index=0)
+            gprof = [(0.08, 3.07), (0.18, 3.16), (0.21, 3.28), (0.17, 3.40), (0.0, 3.46)]
+            # Lathe centered on (0,0), translate created verts to (sx, front_y)
+            before = set(bm.verts)
+            add_lathe(bm, gprof, segs=segs, mat_index=2, smooth=True)
+            for v in bm.verts:
+                if v not in before:
+                    v.co.x += sx
+                    v.co.y += front_y
+        # Dark subway header sign beam connecting the twin posts
+        add_box(bm, Vector((0.0, front_y, 2.66)), (hw * 2 - 0.10, 0.16, 0.38), mat_index=3)
+        add_box(bm, Vector((0.0, front_y, 2.87)), (hw * 2 + 0.10, 0.20, 0.06), mat_index=0)
+        add_box(bm, Vector((0.0, front_y, 2.45)), (hw * 2 + 0.10, 0.20, 0.06), mat_index=0)
+        finalize_and_export(bm, [iron, stone, globe_g, sign_dark], "subway_entrance", out_dir / f"subway_entrance{lod}.glb")
+
+
+def build_awning_store(out_dir, tex_dir):
+    """3.6 m angled Manhattan storefront canvas awning mounted flush at y=0, projecting to -Y."""
+    tex_path = Path(tex_dir) / "awning_canvas.png"
+    generate_awning_texture(tex_path, color_a=(20, 62, 44), color_b=(222, 214, 194), stripe_w=24, seed=7)
+    for lod in ("", "_lod1"):
+        clear_scene()
+        canvas = make_tex_mat("AwningCanvas", tex_path, roughness=0.84, double_sided=True)
+        metal = make_pbr_mat("AwningFrame", (0.14, 0.15, 0.16, 1.0), metallic=0.78, roughness=0.42)
+        bm = bmesh.new()
+        uv_layer = bm.loops.layers.uv.verify()
+        hw = 1.80
+        proj = 1.25
+        top_z = 0.86
+        front_z = 0.18
+        valance_z = -0.06
+        # Sloped canopy top quad
+        v0 = bm.verts.new(Vector((-hw, 0.0, top_z)))
+        v1 = bm.verts.new(Vector((hw, 0.0, top_z)))
+        v2 = bm.verts.new(Vector((hw, -proj, front_z)))
+        v3 = bm.verts.new(Vector((-hw, -proj, front_z)))
+        f = bm.faces.new((v0, v1, v2, v3))
+        f.material_index = 0
+        for lp, uv in zip(f.loops, ((0, 1), (2, 1), (2, 0), (0, 0))):
+            lp[uv_layer].uv = uv
+        # Front hanging valance
+        v4 = bm.verts.new(Vector((hw, -proj, valance_z)))
+        v5 = bm.verts.new(Vector((-hw, -proj, valance_z)))
+        fv = bm.faces.new((v3, v2, v4, v5))
+        fv.material_index = 0
+        for lp, uv in zip(fv.loops, ((0, 0.30), (2, 0.30), (2, 0.0), (0, 0.0))):
+            lp[uv_layer].uv = uv
+        # Side triangular end caps
+        for sx, a, b in ((-hw, v0, v3), (hw, v2, v1)):
+            c = bm.verts.new(Vector((sx, 0.0, front_z)))
+            fs = bm.faces.new((a, b, c))
+            fs.material_index = 0
+            for lp, uv in zip(fs.loops, ((0, 0.8), (0.6, 0.2), (0, 0.2))):
+                lp[uv_layer].uv = uv
+        # Steel wall mount bar and angled side brackets
+        if lod == "":
+            add_box(bm, Vector((0.0, -0.03, top_z)), (hw * 2, 0.05, 0.05), mat_index=1)
+            add_box(bm, Vector((0.0, -proj + 0.02, front_z)), (hw * 2, 0.04, 0.04), mat_index=1)
+            for sx in (-hw + 0.05, 0.0, hw - 0.05):
+                add_tube(bm, [Vector((sx, -0.03, front_z - 0.06)), Vector((sx, -proj + 0.06, front_z))], [0.022, 0.022], segs=5, mat_index=1)
+        finalize_and_export(bm, [canvas, metal], "awning_store", out_dir / f"awning_store{lod}.glb")
+
+
+def build_bike_rack(out_dir):
+    """0.85 m NYC DOT dark-steel circular hoop bike rack."""
+    for lod, n_arc, tube_s in (("", 14, 7), ("_lod1", 7, 4)):
+        clear_scene()
+        steel = make_pbr_mat("RackSteel", (0.15, 0.16, 0.18, 1.0), metallic=0.84, roughness=0.40)
+        bm = bmesh.new()
+        r = 0.36
+        cz = 0.44
+        pts = []
+        for i in range(n_arc + 1):
+            a = -math.pi * 0.42 + (i / n_arc) * (math.pi * 1.84)
+            pts.append(Vector((r * math.cos(a), 0.0, cz + r * math.sin(a))))
+        add_tube(bm, pts, [0.032] * len(pts), segs=tube_s, cap_start=True, cap_end=True, mat_index=0)
+        # Central support post & bolted base flange
+        add_box(bm, Vector((0.0, 0.0, 0.09)), (0.28, 0.14, 0.05), mat_index=0)
+        add_box(bm, Vector((0.0, 0.0, 0.02)), (0.34, 0.22, 0.04), mat_index=0)
+        # Inner NYC horizontal cross bar
+        if lod == "":
+            add_box(bm, Vector((0.0, 0.0, cz)), (r * 1.92, 0.04, 0.04), mat_index=0)
+        finalize_and_export(bm, [steel], "bike_rack", out_dir / f"bike_rack{lod}.glb")
+
+
+def build_muni_meter(out_dir):
+    """1.55 m NYC grey/blue parking pay station."""
+    for lod in ("", "_lod1"):
+        clear_scene()
+        body = make_pbr_mat("MeterGrey", (0.50, 0.52, 0.54, 1.0), metallic=0.62, roughness=0.42)
+        blue = make_pbr_mat("MeterBlue", (0.12, 0.30, 0.58, 1.0), metallic=0.25, roughness=0.40)
+        dark = make_pbr_mat("MeterDark", (0.09, 0.10, 0.12, 1.0), metallic=0.30, roughness=0.35)
+        bm = bmesh.new()
+        add_box(bm, Vector((0.0, 0.0, 0.03)), (0.36, 0.32, 0.06), mat_index=2)
+        add_box(bm, Vector((0.0, 0.0, 0.72)), (0.28, 0.24, 1.32), mat_index=0)
+        add_box(bm, Vector((0.0, 0.0, 1.36)), (0.31, 0.26, 0.24), mat_index=1)
+        if lod == "":
+            # Sloped solar cap
+            add_box(bm, Vector((0.0, 0.01, 1.52)), (0.30, 0.24, 0.05), rot=Matrix.Rotation(math.radians(14), 3, "X"), mat_index=2)
+            # Screen & keypad recess on front (-Y)
+            add_box(bm, Vector((0.0, -0.125, 1.08)), (0.18, 0.03, 0.20), mat_index=2)
+            add_box(bm, Vector((0.0, -0.125, 0.84)), (0.16, 0.03, 0.14), mat_index=1)
+            add_box(bm, Vector((0.0, -0.125, 0.58)), (0.14, 0.03, 0.08), mat_index=2)
+        finalize_and_export(bm, [body, blue, dark], "muni_meter", out_dir / f"muni_meter{lod}.glb")
+
+
+def build_cafe_table(out_dir):
+    """Sidewalk cafe round bistro table + 2 chairs + warm canvas umbrella."""
+    for lod, segs in (("", 10), ("_lod1", 6)):
+        clear_scene()
+        metal = make_pbr_mat("CafeMetal", (0.14, 0.15, 0.16, 1.0), metallic=0.80, roughness=0.40)
+        top_mat = make_pbr_mat("CafeMarble", (0.82, 0.80, 0.76, 1.0), metallic=0.0, roughness=0.32)
+        canvas = make_pbr_mat("CafeUmbrella", (0.64, 0.20, 0.16, 1.0), metallic=0.0, roughness=0.80)
+        wood = make_pbr_mat("CafeChairWood", (0.36, 0.24, 0.15, 1.0), metallic=0.0, roughness=0.70)
+        bm = bmesh.new()
+        # Table base, center post, marble round tabletop
+        add_lathe(bm, [(0.0, 0.0), (0.28, 0.0), (0.24, 0.04), (0.04, 0.08), (0.032, 0.72), (0.0, 0.72)], segs=segs, mat_index=0, smooth=True)
+        add_lathe(bm, [(0.0, 0.72), (0.44, 0.72), (0.44, 0.755), (0.0, 0.755)], segs=segs, mat_index=1, smooth=True)
+        # Umbrella pole + wide canvas canopy
+        add_tube(bm, [Vector((0, 0, 0.75)), Vector((0, 0, 2.38))], [0.024, 0.020], segs=max(4, segs - 2), cap_end=True, mat_index=0)
+        canopy = [(1.12, 1.96), (0.88, 2.16), (0.38, 2.31), (0.0, 2.38)] if lod == "" else [(1.10, 1.96), (0.0, 2.36)]
+        add_lathe(bm, canopy, segs=max(6, segs), mat_index=2, smooth=False)
+        # Two opposite bistro chairs
+        for side in (-1.0, 1.0):
+            cx = side * 0.66
+            add_box(bm, Vector((cx, 0.0, 0.45)), (0.38, 0.38, 0.04), mat_index=3)
+            add_box(bm, Vector((cx + side * 0.17, 0.0, 0.69)), (0.04, 0.38, 0.44), mat_index=3)
+            if lod == "":
+                for lx in (-0.15, 0.15):
+                    for ly in (-0.15, 0.15):
+                        add_box(bm, Vector((cx + lx, ly, 0.22)), (0.035, 0.035, 0.44), mat_index=0)
+            else:
+                add_box(bm, Vector((cx, 0.0, 0.22)), (0.32, 0.32, 0.42), mat_index=0)
+        finalize_and_export(bm, [metal, top_mat, canvas, wood], "cafe_table", out_dir / f"cafe_table{lod}.glb")
+
+
 def main():
     args = parse_args()
     out_dir = Path(args.out)
@@ -563,6 +960,14 @@ def main():
     build_lamp_park(out_dir)
     build_hydrant(out_dir)
     build_bench_park(out_dir)
+    build_signal_mast(out_dir)
+    build_trash_basket(out_dir)
+    build_bus_shelter(out_dir, tex_dir)
+    build_subway_entrance(out_dir)
+    build_awning_store(out_dir, tex_dir)
+    build_bike_rack(out_dir)
+    build_muni_meter(out_dir)
+    build_cafe_table(out_dir)
     build_tree(out_dir, tex_dir, "tree_plane", height=16.0, trunk_h=4.6, crown_r=5.2, vase=False, seed=101)
     build_tree(out_dir, tex_dir, "tree_elm", height=18.0, trunk_h=5.8, crown_r=6.4, vase=True, seed=202)
     print("=== Done ===", flush=True)

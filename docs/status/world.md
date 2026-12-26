@@ -26,5 +26,13 @@ Everything under `tools/map` (pipeline) and `game/world` (runtime) belongs to th
   - Live loaded-zone counts verified at Columbus Circle: **703 instances** (`lamp_cobra` 157, `lamp_park` 103, `hydrant` 61, `bench_park` 71, `tree_plane` 134, `tree_elm` 177) adding only ~16 draw calls.
   - Landmark verification shots inspected via `view_file` (0 errors, alpha-scissor foliage casting crisp dappled shadows): Columbus Circle `64` draws / `650k` prims / `216.3 MB`; Central Park `44` / `311k` / `212.7 MB`; Times Square `29` / `212k` / `214.5 MB`; Bryant Park `43` / `241k` / `215.5 MB`; Greenway `24` / `122k` / `210.6 MB`.
 
+- **v0.4-alpha1 Visual Overhaul (`develop/v0.4-visual-overhaul`)**:
+  - Overhauled `marks.gdshader` (removed bright grey lane strips, softened repair patches), `ground.gdshader` (neutral warm charcoal asphalt, cracks, crisp wet puddles), and `facade.gdshader` (3D interior-mapped windows, projecting sills/lintels, blinds, Fresnel sky reflection, recessed retail glass without daytime blow-out, crisp sign band).
+  - Regenerated clean 2048×2048 fictional NYC sign atlas via `tools/assets/textures/build_signs.py` (`signs.png.import`: `fix_alpha_border=false`, `mipmaps/generate=true`).
+  - Upgraded `build_props.py` (512×512 serrated backlit leaf cards + 8 new NYC props LOD0/LOD1: `signal_mast`, `trash_basket`, `bus_shelter`, `subway_entrance`, `awning_store`, `bike_rack`, `muni_meter`, `cafe_table`).
+  - Upgraded `chunk_props.gd` with `+Z` front orientation fix (`atan2(dir.x, dir.z)`), `RoadGraph` signalized intersection masts, layer-2 wall-anchored awnings & cafe tables, and backlit tree foliage.
+  - Switched `sky_weather.gd` to `TONE_MAPPER_ACES` with subtle contrast/saturation, tuned shadows, and added player-following `ReflectionProbe` (`UPDATE_ONCE`).
+  - Software Vulkan (`llvmpipe`) 7-shot verification: `223–385` draws, `434k–767k` prims, `725–767 MB` VRAM. Note: `capture_10shots.gd` printed `Forward+` even with `renderer/rendering_method="mobile"`.
+
 ## Exact next step
-- Add parked cars & traffic signal poles (`T2-A2`) to `ChunkProps`, polish retail sign strip / east-circle grey patch / `rockefeller_plaza` road snap, then move into Stage 3 day/night & weather.
+- `v0.4-alpha2`: Extend `RoadGraph` to load `lanes`, `crosswalks`, and `walk_graph` from `roads.bin` for real NYC traffic, parked cars, cyclists, pedestrians, and signals.

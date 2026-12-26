@@ -43,17 +43,25 @@
   - **防掉出地图与边界封闭**：`world.gd` 新增 `ChunkState`（`LOADED`/`LOADING`/`MISSING`/`FAILED`）、`is_active()`（保护独立测试场景）、速度前瞻预加载、`nearest_playable_road_point()`、14 km 地平线地形衬底 + 190 座远景轮廓环（1 draw call）、以及全部缺失分块边缘内缩 `5.5 m` 处的物理阻挡墙与 NYC 橙白条纹施工路障 + 交通锥（`MultiMesh`）；`bike.gd` 接入安全恢复与边界中文提示。
   - **验证**：`ride_tests.tscn` `RIDE TESTS: 0 failed`（63/63）；无头全速撞边界压测 `BOUNDARY_TEST PASS pos=(-11.1, 24.46, -249.16) speed=0.00 boundary_events=2 recover_events=0`；10 机位 `01/02/04/10` 实拍人工复核通过。
 
+- **v0.4-alpha1 街区建筑、道路、道具与光照重制（`develop/v0.4-visual-overhaul`）**：
+  - **道路/标线/建筑着色器**：`marks.gdshader` 去除亮灰车道条带并柔化修补块；`ground.gdshader` 调整为中性暖灰沥青、裂纹细节与湿润水洼反射；`facade.gdshader` 重构为有深度的 3D 室内投影窗、窗台/过梁、百叶窗、Fresnel 天空反射、底层花岗岩基座与双门橱窗、柔和暖色夜间灯光（消除白天异常发光与夜间过曝）；重建零噪点 `game/world/textures/signs.png`（128 家虚构纽约店铺，`tools/assets/textures/build_signs.py`）并关闭 `signs.png.import` 的 `fix_alpha_border`、开启 mipmap。
+  - **8 类新 NYC 街道道具与树冠升级**：`tools/assets/props/build_props.py` 升级树叶贴图至 512×512 锯齿状枝叶（`backlight_enabled=true`），新增 8 类共 16 个 CC0 模型（LOD0/LOD1）：`signal_mast` (340/102)、`trash_basket` (520/24)、`bus_shelter` (252/144)、`subway_entrance` (664/346)、`awning_store` (60/6)、`bike_rack` (242/84)、`muni_meter` (84/36)、`cafe_table` (336/160)。`build_manifest.py` `36 assets, 7.0 MB, 0 errors`，`check_godot.sh models/props` `30 glb, 14 png, bad 0`。
+  - **空间布置与朝向修正**：`chunk_props.gd` 修复 glTF `+Z` 正面朝向（`atan2(dir.x, dir.z)`），接入 `RoadGraph` 信号灯路口自动摆设 `signal_mast`、层 2 建筑立面水平射线贴墙安装 `awning_store` 与 `cafe_table`。
+  - **天空光照与反射**：`sky_weather.gd` 切换 `TONE_MAPPER_ACES`、微调对比/饱和与阴影参数，新增随玩家移动/天气/时间按需重烘焙的 `ReflectionProbe`（`UPDATE_ONCE`, `130×50×130`）。
+  - **验证（软件 Vulkan `llvmpipe`）**：`ride_tests.tscn` `RIDE TESTS: 0 failed`（63/63）；7 机位（`01/02/03/05/06/07/08`）实拍并逐张人工复核，draws `223–385`（预算 ≤1500）、prims `434k–767k`（预算 ≤1.2M）、VRAM `725–767 MB`（预算 ≤1.2GB）。注：云端 `capture_10shots.gd` 运行日志显示 `Forward+`（项目配置为 `mobile`），真实 MX450 性能仍待实机测试。
+
 ## 3. 已知待打磨与未验证项
 
 - **未验证（云端无硬件）**：
   - Intel i5-1135G7 + NVIDIA GeForce MX450 2GB + Windows 10/11 上的 720p/900p/1080p 真实帧率。
-  - Windows 实机 Vulkan 驱动启动验证（Wine 11 `llvmpipe` Vulkan 退出码 `1`，无 SEH/着色器错误，原生 Linux Vulkan 与 Wine 11 OpenGL3 均正常）。
-  - 真实音频听感与五分钟手工试骑手感。
-- **后续打磨清单**：
-  - 第一人称机位略微后移/下俯露出车把与码表；底层商铺招牌条带与圆环东侧灰色小补丁优化；柏油纵向磨损对比度柔和；暂停菜单拖动手动时刻后可在时间下拉显示「自定义」。
+  - Windows 实机 Vulkan 驱动启动验证与真实音频听感。
+- **待后续推进**：
+  - `v0.4-alpha2`：真实车道黄出租车、轿车、SUV、厢货、公交车、停放车辆、其他骑行者与动画行人/红绿灯。
+  - `v0.4-alpha3`：独立 5 通道音量混音、原创舒缓背景音乐、空间城市环境音与骑行/交通音效。
+  - `v0.4`：10 机位全量对比、暂停菜单截图、可选运行视频与 Windows 测试包（不覆盖已发布的 `v0.3` Release）。
 
-## 4. 下一步（阶段 2 扩展 → 阶段 4/5/6）
+## 4. 下一步
 
-1. **T2-A2**：补充停放车辆（`car_sedan_a`, `taxi`）与更多街边道具（`trash_basket`, `signal_mast`, `street_sign_pole`）及真实骑行录音素材。
-2. **阶段 4**：基于 `roads.bin` 的本地交通/行人/红绿灯、NYC DOT 公开速度映射与空间环境音。
-3. **阶段 5/6**：可缩放地图与导航、任务与多车型外观、MX450 实机调优与长跑泄漏测试。
+1. **`v0.4-alpha2`**：生成车辆/行人模型，扩展 `RoadGraph` 读取车道/斑马线/步行图，接入 `TrafficSignals`、`TrafficManager`、`PedestrianManager` 并验证 09 号拥挤街景。
+2. **`v0.4-alpha3`**：建立 5 通道音频总线与设置/暂停菜单滑块，生成原创 Lo-fi/轻爵士/环境音资源并接入 `CityAudio`。
+3. **`v0.4` 集成收尾**：10 机位对比复验、Windows 测试包打包与报告输出。

@@ -41,6 +41,11 @@ var sun: DirectionalLight3D
 
 var _rain_particles: GPUParticles3D
 var _snow_particles: GPUParticles3D
+var _probe: ReflectionProbe
+var _probe_pos := Vector3(1e9, 0.0, 1e9)
+var _probe_hour := -99.0
+var _probe_cloud := -1.0
+var _probe_wet := -1.0
 var _http: HTTPRequest
 var _last_night_auto := false
 var _cloud := 0.0
@@ -61,23 +66,35 @@ func _ready() -> void:
 
 func _build_sky_and_sun() -> void:
 	sky_mat = ProceduralSkyMaterial.new()
+	sky_mat.sky_curve = 0.14
+	sky_mat.ground_curve = 0.04
+	sky_mat.sun_angle_max = 18.0
+	sky_mat.sun_curve = 0.12
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
 
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.85
+	env.ambient_light_sky_contribution = 0.88
 	env.ambient_light_energy = 1.0
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 4.0
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.00
+	env.tonemap_white = 6.0
+	env.adjustment_enabled = true
+	env.adjustment_brightness = 1.0
+	env.adjustment_contrast = 1.03
+	env.adjustment_saturation = 1.02
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_density = 0.00028
-	env.fog_sky_affect = 0.18
+	env.fog_sky_affect = 0.16
 	env.glow_enabled = false
-	env.glow_intensity = 0.45
+	env.glow_intensity = 0.32
+	env.glow_bloom = 0.06
+	env.glow_hdr_threshold = 1.25
 
 	world_env = WorldEnvironment.new()
 	world_env.name = "WorldEnvironment"
@@ -88,8 +105,23 @@ func _build_sky_and_sun() -> void:
 	sun.name = "Sun"
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 250.0
+	sun.directional_shadow_max_distance = 220.0
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.4
+	sun.shadow_blur = 1.5
 	add_child(sun)
+
+	_probe = ReflectionProbe.new()
+	_probe.name = "StreetReflectionProbe"
+	_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	_probe.size = Vector3(130.0, 50.0, 130.0)
+	_probe.origin_offset = Vector3(0.0, 4.0, 0.0)
+	_probe.intensity = 0.85
+	_probe.box_projection = true
+	_probe.enable_shadows = false
+	_probe.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
+	add_child(_probe)
 
 
 func _build_precipitation() -> void:
@@ -172,6 +204,24 @@ func _process(delta: float) -> void:
 		var anchor := follow_target.global_position + Vector3(0.0, 11.0, 0.0)
 		_rain_particles.global_position = anchor
 		_snow_particles.global_position = anchor
+		_refresh_probe(follow_target.global_position)
+
+
+func _refresh_probe(target_pos: Vector3) -> void:
+	if _probe == null:
+		return
+	var moved := target_pos.distance_to(_probe_pos) > 55.0
+	var time_changed := absf(hour - _probe_hour) > 0.75
+	var weather_changed := absf(_cloud - _probe_cloud) > 0.25 or absf(Weather.wetness - _probe_wet) > 0.30
+	if moved or time_changed or weather_changed:
+		_probe_pos = target_pos
+		_probe_hour = hour
+		_probe_cloud = _cloud
+		_probe_wet = Weather.wetness
+		_probe.global_position = target_pos + Vector3(0.0, 8.0, 0.0)
+		# Toggling update_mode forces UPDATE_ONCE re-bake when weather/time changed without moving
+		_probe.update_mode = ReflectionProbe.UPDATE_ALWAYS
+		_probe.update_mode = ReflectionProbe.UPDATE_ONCE
 
 
 func set_time_preset(idx: int) -> void:
@@ -233,7 +283,7 @@ func _apply_atmosphere() -> void:
 		return
 	var el := 48.0 * cos((hour - 12.5) / 24.0 * TAU) + 3.0
 	var night_v := clampf(1.0 - smoothstep(-6.0, 6.0, el), 0.0, 1.0)
-	var warm := clampf(1.0 - maxf(el, 0.0) / 25.0, 0.0, 1.0) * (1.0 - _cloud * 0.6)
+	var warm := clampf(1.0 - maxf(el, 0.0) / 26.0, 0.0, 1.0) * (1.0 - _cloud * 0.55)
 	Weather.night = night_v
 
 	# Auto turn bike lights on at dusk/night and off when returning to daytime (manual L toggle still works).
@@ -247,19 +297,19 @@ func _apply_atmosphere() -> void:
 		if want_auto:
 			_last_night_auto = true
 
-	var day_top := Color(0.28, 0.46, 0.72).lerp(Color(0.45, 0.49, 0.54), _cloud)
-	var day_hor := Color(0.76, 0.80, 0.84).lerp(Color(0.62, 0.65, 0.69), _cloud)
-	var dusk_top := Color(0.18, 0.24, 0.44)
-	var dusk_hor := Color(0.95, 0.60, 0.36)
-	var night_top := Color(0.04, 0.06, 0.11)
-	var night_hor := Color(0.16, 0.17, 0.22)
+	var day_top := Color(0.19, 0.40, 0.72).lerp(Color(0.42, 0.47, 0.53), _cloud)
+	var day_hor := Color(0.72, 0.79, 0.86).lerp(Color(0.58, 0.62, 0.67), _cloud)
+	var dusk_top := Color(0.16, 0.23, 0.44)
+	var dusk_hor := Color(0.96, 0.56, 0.30)
+	var night_top := Color(0.03, 0.05, 0.10)
+	var night_hor := Color(0.15, 0.17, 0.24)
 
 	sky_mat.sky_top_color = day_top.lerp(dusk_top, warm).lerp(night_top, night_v)
 	sky_mat.sky_horizon_color = day_hor.lerp(dusk_hor, warm).lerp(night_hor, night_v)
-	sky_mat.ground_bottom_color = Color(0.32, 0.30, 0.28).lerp(Color(0.07, 0.075, 0.095), night_v)
+	sky_mat.ground_bottom_color = Color(0.24, 0.23, 0.22).lerp(Color(0.05, 0.06, 0.08), night_v)
 	sky_mat.ground_horizon_color = sky_mat.sky_horizon_color
 
-	env.ambient_light_energy = lerpf(lerpf(1.0, 0.78, _cloud), 0.62, night_v)
+	env.ambient_light_energy = lerpf(lerpf(0.96, 0.78, _cloud), 0.72, night_v)
 	env.fog_light_color = sky_mat.sky_horizon_color
 	env.glow_enabled = night_v > 0.3
 
@@ -268,8 +318,8 @@ func _apply_atmosphere() -> void:
 	var dir := Vector3(sin(az) * cos(e), sin(e), -cos(az) * cos(e))
 	if is_inside_tree():
 		sun.look_at_from_position(dir, Vector3.ZERO)
-	sun.light_color = Color(1.0, 0.96, 0.89).lerp(Color(1.0, 0.60, 0.34), warm).lerp(Color(0.66, 0.76, 0.98), night_v)
-	sun.light_energy = lerpf(lerpf(1.65, 0.65, _cloud), 0.34, night_v)
+	sun.light_color = Color(1.0, 0.95, 0.87).lerp(Color(1.0, 0.56, 0.28), warm).lerp(Color(0.66, 0.76, 0.98), night_v)
+	sun.light_energy = lerpf(lerpf(1.90, 0.68, _cloud), 0.42, night_v)
 
 
 func formatted_time() -> String:

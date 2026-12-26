@@ -40,66 +40,70 @@ void fragment() {
 	float puddle = 0.0;
 
 	if (m == 0 || m == 1) {
-		// break the tile with a second scale and older, cracked areas
+		// Multi-scale neutral charcoal NYC aggregate asphalt with subtle tar cracks and weathered patches.
 		vec4 a2 = texture(tex_a, vec3(uv * 0.37 + 0.31, 14.0));
 		float old = smoothstep(0.42, 0.72, big);
-		c = mix(c, a2.rgb, old * 0.65);
-		c *= 0.86 + 0.24 * mid;
-		c *= 0.92 + 0.16 * big;
-		rough = 0.86;
-		puddle = smoothstep(0.55, 0.75, vnoise(g * 0.22 + 5.0) * 0.7 + mid * 0.3);
+		c = mix(c, a2.rgb, old * 0.50);
+		float lum = dot(c, vec3(0.299, 0.587, 0.114));
+		c = mix(vec3(lum), c, 0.32) * 1.18 + vec3(0.012, 0.011, 0.010);
+		c *= 0.88 + 0.22 * mid;
+		c *= 0.91 + 0.16 * big;
+		float crack = smoothstep(0.024, 0.0, abs(vnoise(g * 0.65 + 3.1) - 0.5)) * smoothstep(55.0, 12.0, dist);
+		c *= 1.0 - 0.22 * crack;
+		rough = 0.88;
+		puddle = smoothstep(0.54, 0.74, vnoise(g * 0.22 + 5.0) * 0.7 + mid * 0.3);
 	} else if (m == 3 && !wall) {
 		// 5 ft concrete flags with scored joints
 		vec2 f = g / 1.524;
 		vec2 id = floor(f);
 		vec2 q = (fract(f) - 0.5) * 1.524;
 		float h = hash12(id);
-		c *= 0.88 + 0.20 * h;
-		c = mix(c, c * vec3(1.03, 1.0, 0.94), hash12(id + 7.0));
-		float j = max(aaline(0.762 - abs(q.x), 0.009), aaline(0.762 - abs(q.y), 0.009));
-		c *= 1.0 - 0.42 * j;
-		c *= 0.84 + 0.22 * mid;
-		// old chewing gum and stains
+		c *= 0.86 + 0.20 * h;
+		c = mix(c, c * vec3(1.04, 1.01, 0.95), hash12(id + 7.0));
+		float j = max(aaline(0.762 - abs(q.x), 0.011), aaline(0.762 - abs(q.y), 0.011));
+		c *= 1.0 - 0.45 * j;
+		c *= 0.86 + 0.20 * mid;
+		// subtle grime & weathered stains
 		vec2 cell = floor(g * 1.7);
 		vec2 o = hash22(cell);
 		float r = length(fract(g * 1.7) - 0.25 - 0.5 * o);
-		c *= 1.0 - 0.30 * step(0.45, hash12(cell + 3.0)) * smoothstep(0.05, 0.03, r) * smoothstep(25.0, 8.0, dist);
-		puddle = 0.6 * smoothstep(0.62, 0.8, mid);
+		c *= 1.0 - 0.24 * step(0.48, hash12(cell + 3.0)) * smoothstep(0.055, 0.03, r) * smoothstep(28.0, 8.0, dist);
+		puddle = 0.55 * smoothstep(0.62, 0.80, mid);
 	} else if (m == 2) {
 		float along = wall ? p.x : 0.0;
-		if (wall) c *= 1.0 - 0.35 * aaline(fract(along / 1.8) * 1.8 - 0.9, 0.008);
-		c *= wall ? 0.80 + 0.2 * mid : 0.92;
-		rough = 0.8;
+		if (wall) c *= 1.0 - 0.38 * aaline(fract(along / 1.8) * 1.8 - 0.9, 0.009);
+		c *= wall ? 0.78 + 0.22 * mid : 0.90;
+		rough = 0.78;
 	} else if (m == 6 || m == 12) {
 		vec4 a2 = texture(tex_a, vec3(uv * 0.31, m == 12 ? 1.0 : 13.0));
 		if (m == 6) {
-			float worn = smoothstep(0.50, 0.82, big * 0.6 + mid * 0.4);
+			float worn = smoothstep(0.52, 0.84, big * 0.6 + mid * 0.4);
 			vec4 a3 = texture(tex_a, vec3(uv * 0.23 + 0.4, 6.0));
-			c = mix(mix(c, a3.rgb, 0.4), a2.rgb, worn * 0.6);
-			c *= 0.80 + 0.34 * vnoise(g * 0.11);
-			c *= mix(vec3(1.0), vec3(1.10, 1.03, 0.84), big);
-			rough = 0.95;
-			ns = 0.8;
+			c = mix(mix(c, a3.rgb, 0.42), a2.rgb, worn * 0.45);
+			c *= 0.76 + 0.30 * vnoise(g * 0.11);
+			c *= mix(vec3(0.92, 0.98, 0.84), vec3(1.06, 0.98, 0.76), big);
+			rough = 0.94;
+			ns = 0.85;
 		} else {
-			c = mix(c, vec3(0.20, 0.27, 0.24), 0.45) * (0.9 + 0.2 * mid);
+			c = mix(c, vec3(0.18, 0.26, 0.22), 0.42) * (0.9 + 0.2 * mid);
 		}
 	} else if (m == 5) {
-		c *= 0.86 + 0.26 * mid;
-		c *= 0.93 + 0.14 * big;
-		puddle = 0.7 * smoothstep(0.6, 0.78, mid);
+		c *= 0.88 + 0.22 * mid;
+		c *= 0.93 + 0.12 * big;
+		puddle = 0.65 * smoothstep(0.60, 0.78, mid);
 	} else {
-		c *= 0.86 + 0.26 * mid;
-		if (m >= 16) c *= 0.72 + 0.3 * vnoise(p * vec2(0.8, 0.12));
+		c *= 0.88 + 0.24 * mid;
+		if (m >= 16) c *= 0.74 + 0.28 * vnoise(p * vec2(0.8, 0.12));
 		if (m == 18) c *= 0.8;
 	}
 
 	float wet = nyc_wetness;
 	float porous = (m == 6 || m == 9 || m == 11) ? 0.35 : 1.0;
-	float pud = clamp(puddle * 1.6 * smoothstep(0.35, 1.0, wet) , 0.0, 1.0) * (wall ? 0.0 : 1.0);
+	float pud = clamp(puddle * 1.65 * smoothstep(0.30, 1.0, wet), 0.0, 1.0) * (wall ? 0.0 : 1.0);
 	c *= mix(1.0, 0.58, wet * mix(0.6, 1.0, porous));
-	rough = mix(rough, mix(0.42, 0.20, porous), wet * porous);
-	rough = mix(rough, 0.04, pud);
-	ns *= mix(1.0, 0.25, wet * porous) * (1.0 - pud);
+	rough = mix(rough, mix(0.40, 0.18, porous), wet * porous);
+	rough = mix(rough, 0.03, pud);
+	ns *= mix(1.0, 0.22, wet * porous) * (1.0 - pud);
 
 	float sn = nyc_snow * smoothstep(0.35, 0.8, n.y) * smoothstep(0.0, 0.5, nyc_snow * 1.5 - ((m == 0 || m == 1) ? 0.45 : 0.0) + mid * 0.4 - 0.2);
 	c = mix(c, vec3(0.86, 0.88, 0.92), clamp(sn, 0.0, 1.0));
@@ -110,8 +114,9 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(wnn, 0.0)).xyz);
 	ALBEDO = c;
 	ROUGHNESS = rough;
-	SPECULAR = 0.4;
-	AO = mix(0.35, 1.0, lm.a);
+	SPECULAR = mix(0.26, 0.88, pud);
+	METALLIC = pud * 0.08;
+	AO = mix(0.38, 1.0, lm.a);
 	AO_LIGHT_AFFECT = 0.0;
 	EMISSION = c * lm.rgb * nyc_night * 1.5 * (m == 18 ? 0.3 : 1.0);
 	if (m == 18) EMISSION += c * 0.22 * vec3(1.0, 0.8, 0.55) * nyc_night + c * 0.02;
