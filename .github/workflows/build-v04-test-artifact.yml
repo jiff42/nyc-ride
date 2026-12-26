@@ -1,0 +1,78 @@
+name: Build v0.4 Test Windows Artifact
+
+on:
+  push:
+    branches:
+      - ci/v0.4-test-artifact
+
+permissions:
+  contents: read
+
+jobs:
+  build-v04-artifact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout pinned v0.4 commit (5cd7ae0)
+        uses: actions/checkout@v4
+        with:
+          ref: 5cd7ae01b423a33789c71da6b0d0a970db7b24cc
+          path: src
+
+      - name: Verify pinned commit SHA
+        run: |
+          HEAD_SHA="$(git -C src rev-parse HEAD)"
+          echo "Checked out SHA: $HEAD_SHA"
+          test "$HEAD_SHA" = "5cd7ae01b423a33789c71da6b0d0a970db7b24cc"
+
+      - name: Install Godot 4.8 + Windows x64 export templates
+        run: |
+          bash src/tools/check/setup_linux.sh --no-wine --no-python
+
+      - name: Export Windows x64 test ZIP (no Wine smoke in CI)
+        run: |
+          bash src/tools/build/build_windows.sh --no-smoke NYC-Ride-v0.4-Test-Windows-x64
+          unzip -t src/dist/NYC-Ride-v0.4-Test-Windows-x64.zip | tail -n 10
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load" src/build/import.log src/build/export.log; then
+            echo "Export logs contain errors"
+            exit 1
+          fi
+
+      - name: Stage artifact, SHA256SUMS.txt, and BUILD_INFO.txt
+        run: |
+          mkdir -p artifact_out
+          cp src/dist/NYC-Ride-v0.4-Test-Windows-x64.zip artifact_out/
+          (cd artifact_out && sha256sum NYC-Ride-v0.4-Test-Windows-x64.zip > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          ZIP_SIZE="$(ls -lh artifact_out/NYC-Ride-v0.4-Test-Windows-x64.zip | awk '{print $5}')"
+          ZIP_BYTES="$(stat -c %s artifact_out/NYC-Ride-v0.4-Test-Windows-x64.zip)"
+          ZIP_SHA="$(awk '{print $1}' artifact_out/SHA256SUMS.txt)"
+          cat > artifact_out/BUILD_INFO.txt <<EOF
+          NYC Ride v0.4 Test Build (Windows x64)
+          Source branch: develop/v0.4-visual-overhaul
+          Pinned commit: 5cd7ae01b423a33789c71da6b0d0a970db7b24cc
+          Engine: Godot 4.8.stable (standard build)
+          Renderer default: Vulkan / Forward Mobile (fallback: D3D12 -> OpenGL3)
+          File: NYC-Ride-v0.4-Test-Windows-x64.zip
+          Size: ${ZIP_SIZE} (${ZIP_BYTES} bytes)
+          SHA-256: ${ZIP_SHA}
+          Built at (UTC): $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          Launch instructions (Windows 10/11 x64):
+          1. Unzip NYC-Ride-v0.4-Test-Windows-x64.zip completely to any folder (Chinese paths supported).
+          2. Double-click "NYC Ride\NYC Ride.exe" to launch with the default Vulkan + Forward Mobile renderer.
+          3. Do NOT force --rendering-driver opengl3 unless Vulkan fails to start (OpenGL3 compatibility mode overexposes road surfaces).
+          EOF
+          echo "=== BUILD_INFO.txt ==="
+          cat artifact_out/BUILD_INFO.txt
+          echo "=== SHA256SUMS.txt ==="
+          cat artifact_out/SHA256SUMS.txt
+          echo "=== artifact_out ==="
+          ls -lh artifact_out/
+
+      - name: Upload Windows test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NYC-Ride-v0.4-Test-Windows-x64
+          path: artifact_out/
+          compression-level: 0
+          retention-days: 30
