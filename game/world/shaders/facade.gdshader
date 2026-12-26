@@ -274,8 +274,9 @@ void fragment() {
 			metal = mix(metal, 0.65, fe);
 		}
 
-		// Ground splash grime & vertical weathering streaks (skip on clean glass)
-		if (!is_glass_px) {
+		// Ground splash grime & vertical weathering streaks (skip on clean glass and storefront signs)
+		bool is_sign_band = (v < gh && !lod1 && (flags & 1) != 0 && v > (gh - 1.05));
+		if (!is_glass_px && !is_sign_band) {
 			c *= 0.76 + 0.24 * smoothstep(0.0, 2.2, v);
 			float streak = vnoise(vec2(u * 1.7, v * 0.14)) * smoothstep(top, top * 0.28, v);
 			c *= 1.0 - 0.18 * streak;
@@ -297,7 +298,6 @@ void fragment() {
 		AO = mix(0.35, 1.0, lm.a);
 		AO_LIGHT_AFFECT = 0.0;
 		vec3 warm = mix(vec3(1.0, 0.72, 0.40), vec3(0.76, 0.84, 1.0), step(0.76, whash(cell + 31.0, seed)));
-		bool is_sign_band = (v < gh && !lod1 && (flags & 1) != 0 && v > (gh - 1.05));
 		vec3 emit_col = is_sign_band ? c : warm;
 		EMISSION = (iswin || v < gh) ? emit_col * max(lit, 0.0) * emit_boost : vec3(0.0);
 		EMISSION += c * lm.rgb * nyc_night * 0.7;

@@ -48,12 +48,18 @@ Owns `game/core`, `game/ui`, `tools/build`, project settings, merging into **mai
   - `settings.gd` creates & persists 5 `AudioServer` buses (`Master`, `BGM` + `bgm_enabled`, `Ambient`, `Bike`, `Traffic`); `pause_menu.gd` exposes live controls; `bike_audio.gd` routes cleanly without double attenuation; `city_audio.gd` crossfades BGM/ambient by zone/time/weather and plays 3D spatial car-pass/horn SFX.
   - Verified: `test_audio_m4.gd` `AUDIO_TEST PASS buses=5 loaded=10/10 day=day_lofi park=park_ambient night=night_jazz rain=night_jazz`; `ride_tests.tscn` `0 failed` (63/63). Real listening requires owner hardware.
 
+- **v0.4 Final Vertical Slice Polish (`develop/v0.4-visual-overhaul`)**：
+  - M5 收尾优化：`traffic_manager.gd` / `pedestrian_manager.gd` 按 `World.has_chunk_at(mid)` 过滤车道与步行边（杜绝车辆/行人穿过施工路障）；停放车辆、AI 骑行者与行人肢体关闭阴影投射大幅降低 Draw Calls；AI 骑行者改为完整 `bike_city_lod1.glb` 场景实例化；`sky_weather.gd` `ReflectionProbe.intensity` 下调至 `0.45` 消除树冠绿光反光染色；`facade.gdshader` 招牌带跳过污渍；`signs.png.import` 设置 `detect_3d/compress_to=0`。
+  - **资产与测试全通**：`build_manifest.py` `52 assets, 8.0 MB, 0 errors`；`check_godot.sh` `loaded { "glb": 42, "jpg": 9, "png": 23, "ogg": 7, "wav": 3 } bad 0`；`ride_tests.tscn --fixed-fps 60` `RIDE TESTS: 0 failed`（63/63）。
+  - **10 机位全量对比（软件 Vulkan `llvmpipe`，1280×720）**：`298–1,220` draws（预算 ≤1,500），`456k–851k` prims（预算 ≤1.2M），`747–768 MB` VRAM（预算 ≤1.2GB）；`04/08/09/10` 从最高 `1,805` draws 压降至 `340 / 557 / 740 / 298` draws。`v04_pause_menu.png` 验证 5 路音频滑块与音乐开关无裁切。
+  - **Windows 测试包与 Wine 冒烟**：导出 `dist/NYC-Ride-v0.4-Test-Windows-x64.zip`（`151 MB`，`unzip -t` 通过，SHA-256 `f6bb7018f2aafc0d108b131ec5ab326485eba481a5a89ed2465ab6f67cd63865`；未覆盖 `dist/NYC-Ride-Windows-x64.zip` 或 `v0.3` Release）。Wine 11 中文路径离线 OpenGL3 冒烟 `SMOKE OK`（`audio_driver: WASAPI`, `964` draws, `794,331` prims, `435.9 MB` VRAM, `111,939` colours, 0 错误；但 OpenGL3 兼容模式路面偏白过曝，建议实机默认 Vulkan）。
+
 ## Half done
-- Milestone 5 (`v0.4` final vertical slice polish, 10-shot comparison vs `v0.3`, PauseMenu capture, Windows test ZIP).
-- Real-hardware checks unverified: i5-1135G7 + MX450 2GB FPS, Windows Vulkan launch, real audio listening, 5-min manual ride test.
+- Real-hardware checks unverified: i5-1135G7 + MX450 2GB FPS (720p/900p/1080p), native Windows Vulkan launch, real audio listening, 5-min manual ride test.
+- Known honest polish items: far-left AI cyclist simplified capsule torso floats slightly above saddle (Shot 04 / Wine smoke); light speckle on bright cream storefront signs (Shot 03); `project.godot` version still `0.1.0`; procedural CC0 audio not yet replaced with studio recordings.
 
 ## Exact next step
-Execute **Milestone 5 (`v0.4`)** on `develop/v0.4-visual-overhaul`: signage polish, full 10-shot capture + side-by-side comparisons, PauseMenu screenshot, Windows test ZIP (`dist/NYC-Ride-v0.4-Test-Windows-x64.zip`), Wine OpenGL3 smoke check, and visual comparison Artifact.
+Await owner's visual review of `v0.4` comparison report and Windows test build before merging `develop/v0.4-visual-overhaul` into `main` or updating the published GitHub Release.
 
 ## Commands
 ```

@@ -77,13 +77,8 @@ func _load_assets() -> void:
 			_scenes[id] = ResourceLoader.load(path)
 	var bpath := "res://assets/models/bikes/bike_city_lod1.glb"
 	if ResourceLoader.exists(bpath):
-		var packed := ResourceLoader.load(bpath) as PackedScene
-		if packed:
-			var inst := packed.instantiate()
-			var mi := _find_mesh(inst)
-			if mi:
-				_bike_mesh = mi.mesh
-			inst.free()
+		_bike_mesh = null
+		_scenes["bike_ai"] = ResourceLoader.load(bpath)
 	# Pre-cache realistic metallic clearcoat car paint materials
 	_paint_mats["sedan"] = []
 	for col: Color in SEDAN_PAINTS:
@@ -186,6 +181,11 @@ func _build_lane_cache() -> void:
 			if total < 8.0:
 				continue
 
+			var mid := lpts[lpts.size() / 2]
+			var world_n := get_node_or_null("/root/World")
+			if world_n and world_n.has_method("has_chunk_at") and not bool(world_n.call("has_chunk_at", mid)):
+				continue
+
 			if kind == 0 and cls <= 4 and lw >= 2.2:
 				var idx := _drive_lanes.size()
 				_drive_lanes.append({
@@ -197,7 +197,7 @@ func _build_lane_cache() -> void:
 					"cum": cum,
 					"len": total,
 					"speed_mps": minf(speed_mph * 0.447, 13.0),
-					"mid": lpts[lpts.size() / 2],
+					"mid": mid,
 				})
 				if not _node_out_lanes.has(start_node):
 					_node_out_lanes[start_node] = [] as Array[int]
@@ -207,7 +207,7 @@ func _build_lane_cache() -> void:
 					"pts": lpts,
 					"cum": cum,
 					"len": total,
-					"mid": lpts[lpts.size() / 2],
+					"mid": mid,
 				})
 			elif kind == 2 and cls <= 3 and total >= 16.0:
 				# Curb parking spots spaced naturally, skipping 6.5 m near intersections
@@ -457,6 +457,8 @@ func _spawn_parked_vehicle(pos: Vector3, dir: Vector3) -> void:
 	var node := _instantiate_vehicle(kind, true)
 	if node == null:
 		return
+	for mi: Node in node.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.position = pos
 	node.rotation = Vector3(0.0, atan2(dir.x, dir.z), 0.0)
 	add_child(node)
@@ -464,38 +466,43 @@ func _spawn_parked_vehicle(pos: Vector3, dir: Vector3) -> void:
 
 
 func _spawn_cyclist(lane_idx: int, s: float) -> void:
-	if _bike_mesh == null:
+	var bscene := _scenes.get("bike_ai") as PackedScene
+	if bscene == null:
 		return
 	var bl: Dictionary = _bike_lanes[lane_idx]
 	var samp := _sample_lane(bl.pts, bl.cum, s)
 	var root := Node3D.new()
-	var bmi := MeshInstance3D.new()
-	bmi.mesh = _bike_mesh
-	bmi.rotation_degrees = Vector3(0.0, 180.0, 0.0)
-	root.add_child(bmi)
+	var bnode := bscene.instantiate() as Node3D
+	# bike_city_lod1 faces -Z in local space; rotate 180 deg so front aligns with +Z
+	bnode.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	for mi: Node in bnode.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(bnode)
 	# Simplified seated rider silhouette on commuter bike
 	var jacket := StandardMaterial3D.new()
-	jacket.albedo_color = SEDAN_PAINTS[_rng.randi_range(0, SEDAN_PAINTS.size() - 1)].lightened(0.18)
-	jacket.roughness = 0.8
+	jacket.albedo_color = SEDAN_PAINTS[_rng.randi_range(0, SEDAN_PAINTS.size() - 1)].lightened(0.22)
+	jacket.roughness = 0.82
 	var torso := MeshInstance3D.new()
 	var tbox := CapsuleMesh.new()
-	tbox.radius = 0.16
-	tbox.height = 0.56
+	tbox.radius = 0.145
+	tbox.height = 0.54
 	tbox.material = jacket
 	torso.mesh = tbox
-	torso.position = Vector3(0.0, 1.24, -0.10)
-	torso.rotation_degrees = Vector3(24.0, 0.0, 0.0)
+	torso.position = Vector3(0.0, 1.24, -0.06)
+	torso.rotation_degrees = Vector3(26.0, 0.0, 0.0)
+	torso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(torso)
 	var head := MeshInstance3D.new()
 	var hs := SphereMesh.new()
-	hs.radius = 0.12
-	hs.height = 0.24
+	hs.radius = 0.115
+	hs.height = 0.23
 	var hm := StandardMaterial3D.new()
 	hm.albedo_color = Color(0.18, 0.34, 0.52) if _rng.randf() < 0.5 else Color(0.76, 0.22, 0.16)
 	hm.roughness = 0.45
 	hs.material = hm
 	head.mesh = hs
-	head.position = Vector3(0.0, 1.60, 0.08)
+	head.position = Vector3(0.0, 1.58, 0.10)
+	head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(head)
 
 	root.position = samp.pos

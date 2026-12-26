@@ -117,7 +117,7 @@ func _build_sky_and_sun() -> void:
 	_probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	_probe.size = Vector3(130.0, 50.0, 130.0)
 	_probe.origin_offset = Vector3(0.0, 4.0, 0.0)
-	_probe.intensity = 0.85
+	_probe.intensity = 0.45
 	_probe.box_projection = true
 	_probe.enable_shadows = false
 	_probe.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT

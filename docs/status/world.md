@@ -34,5 +34,11 @@ Everything under `tools/map` (pipeline) and `game/world` (runtime) belongs to th
   - Switched `sky_weather.gd` to `TONE_MAPPER_ACES` with subtle contrast/saturation, tuned shadows, and added player-following `ReflectionProbe` (`UPDATE_ONCE`).
   - Software Vulkan (`llvmpipe`) 7-shot verification: `223–385` draws, `434k–767k` prims, `725–767 MB` VRAM. Note: `capture_10shots.gd` printed `Forward+` even with `renderer/rendering_method="mobile"`.
 
+- **v0.4 Final Vertical Slice Polish (`develop/v0.4-visual-overhaul`)**:
+  - `facade.gdshader` skips grime/streak weathering on `is_sign_band`; `signs.png.import` sets `detect_3d/compress_to=0`.
+  - `traffic_manager.gd` & `pedestrian_manager.gd` filter lanes/walk edges via `World.has_chunk_at(mid)` so zero vehicles or pedestrians cross map-boundary barricades (`10_map_boundary.png` verified).
+  - `sky_weather.gd` lowered `ReflectionProbe.intensity` from `0.85` to `0.45`, eliminating green canopy tint on shadowed buses/asphalt (`09_traffic_pedestrians_dense.png` verified).
+  - Final 10-shot suite (`v0.4_final`, software Vulkan `llvmpipe`): `298–1,220` draws, `456k–851k` prims, `747–768 MB` VRAM; `0` script/import errors.
+
 ## Exact next step
-- `v0.4-alpha2`: Extend `RoadGraph` to load `lanes`, `crosswalks`, and `walk_graph` from `roads.bin` for real NYC traffic, parked cars, cyclists, pedestrians, and signals.
+- Await owner visual approval on `develop/v0.4-visual-overhaul`. Future polish: reduce cream sign filtering grain (`03`), replace simplified AI cyclist torso with low-poly seated rider (`04`).

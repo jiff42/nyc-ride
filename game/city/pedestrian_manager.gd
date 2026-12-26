@@ -129,12 +129,16 @@ func _build_walk_cache() -> void:
 				cum.append(total)
 		if total < 4.0:
 			continue
+		var mid := pts[pts.size() / 2]
+		var world_n := get_node_or_null("/root/World")
+		if world_n and world_n.has_method("has_chunk_at") and not bool(world_n.call("has_chunk_at", mid)):
+			continue
 		_walk_paths.append({
 			"pts": pts,
 			"cum": cum,
 			"len": total,
 			"cls": cls,
-			"mid": pts[pts.size() / 2],
+			"mid": mid,
 		})
 
 
@@ -197,6 +201,7 @@ func _spawn_ped(wi: int, s: float, cls: int) -> void:
 	for m: MeshInstance3D in [torso, arm_l, arm_r, leg_l, leg_r, head]:
 		if m == null or m.mesh == null:
 			continue
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for si in m.mesh.get_surface_count():
 			var orig := m.mesh.surface_get_material(si)
 			if orig == null:

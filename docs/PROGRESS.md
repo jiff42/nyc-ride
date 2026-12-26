@@ -1,6 +1,6 @@
 # NYC Ride 开发进度日志（断点恢复文件）
 
-最后更新：2026-12-25（**阶段 1 `good-v0.1-playable`、阶段 2 核心 `good-v0.2-hero-props`、阶段 3 `good-v0.3-weather-time` 均已完成**）
+最后更新：2026-12-26（**阶段 1–3 与 `v0.4` 曼哈顿垂直切片已在 `develop/v0.4-visual-overhaul` 完成并通过 10 机位对比与离线 Windows 冒烟，待主人视觉验收**）
 
 ## 1. 环境状态（已实测）
 
@@ -61,14 +61,25 @@
   - **动态音乐与空间音频**：新增 `CityAudio`（`game/core/audio/city_audio.gd`），按地点（中央公园/商业街）、昼夜和降雨平滑 3 秒淡入淡出切换 BGM 与环境声，并监听 `TrafficManager.vehicle_passed` 触发 `AudioStreamPlayer3D` 空间声源。
   - **验证**：`test_audio_m4.gd` `AUDIO_TEST PASS buses=5 loaded=10/10 day=day_lofi park=park_ambient night=night_jazz rain=night_jazz`；`ride_tests.tscn` `RIDE TESTS: 0 failed`（63/63）。（注：云端无扬声器，实际听感需在玩家设备上试听微调。）
 
+- **`v0.4` 集成收尾与验收（`develop/v0.4-visual-overhaul`）**：
+  - **收尾修正**：`traffic_manager.gd` / `pedestrian_manager.gd` 按 `World.has_chunk_at(mid)` 过滤道路与步行边（边界路障外零车辆/行人）；停放车辆、AI 骑行者与行人肢体关闭阴影投射大幅降低 Draw Calls；AI 骑行者改为完整 `bike_city_lod1.glb` 场景实例化；`sky_weather.gd` `ReflectionProbe.intensity` 下调至 `0.45` 消除树冠绿光反光染色；`facade.gdshader` 招牌带跳过污渍；`signs.png.import` 设置 `detect_3d/compress_to=0`。
+  - **资产、导入与物理回归**：`build_manifest.py` `52 assets, 8.0 MB, 0 errors`；`check_godot.sh` `loaded { "glb": 42, "jpg": 9, "png": 23, "ogg": 7, "wav": 3 } bad 0`；`ride_tests.tscn --fixed-fps 60` `RIDE TESTS: 0 failed`（63/63）。
+  - **10 机位对比与暂停菜单（软件 Vulkan `llvmpipe`，1280×720）**：全部 10 张对比图与总览 `contact_sheet.png` 已核验，draws `298–1,220`（预算 ≤1,500），prims `456k–851k`（预算 ≤1.2M），VRAM `747–768 MB`（预算 ≤1.2GB）；`04/08/09/10` draws 压降至 `340 / 557 / 740 / 298`；`v04_pause_menu.png` 确认 5 路音频滑块与音乐开关排版清晰无裁切。
+  - **Windows 测试包与 Wine 冒烟**：`dist/NYC-Ride-v0.4-Test-Windows-x64.zip`（`151 MB`，`unzip -t` 校验通过，SHA-256 `f6bb7018f2aafc0d108b131ec5ab326485eba481a5a89ed2465ab6f67cd63865`；未覆盖 `dist/NYC-Ride-Windows-x64.zip`、`main` 或已发布的 `v0.3` Release）。Wine 11 中文路径离线 OpenGL3 冒烟 `SMOKE OK`（`audio_driver: WASAPI`, `964` draws, `794,331` prims, `435.9 MB` VRAM, `111,939` colours, 0 错误；停驻时脚撑正确放下）。
+
 ## 3. 已知待打磨与未验证项
 
 - **未验证（云端无硬件）**：
   - Intel i5-1135G7 + NVIDIA GeForce MX450 2GB + Windows 10/11 上的 720p/900p/1080p 真实帧率。
-  - Windows 实机 Vulkan 驱动启动验证与真实音频听感。
-- **待后续推进**：
-  - `v0.4`：10 机位全量对比、暂停菜单截图、Windows 测试包与诚实报告（不覆盖已发布的 `v0.3` Release）。
+  - Windows 实机 Vulkan 启动验证与真实音频听感。
+  - 实机运行视频（云端软件渲染 `llvmpipe` 每帧需 12–45 s，未录制实时视频）。
+- **已记录的诚实待打磨项**：
+  - `04` 号左侧边缘与 Wine 冒烟图右侧远处的 AI 骑行者使用简化胶囊躯干，略浮于车座上方（主角骑手与自行车正常）。
+  - `03` 号亮色高对比招牌（如 `ASTER BOUTIQUE` / `BRYANT PRINT CO.`）受 mip/过滤影响有轻微颗粒感。
+  - OpenGL3 兼容模式下路面偏白过曝（Windows 实机建议默认 **Vulkan**）。
+  - `game/project.godot` 内的 `version` 字段仍为 `0.1.0`；10 条 CC0 音频当前为程序合成，待条件允许时升级为真人实录素材。
 
 ## 4. 下一步
 
-1. **`v0.4` 集成收尾**：招牌去污微调、10 机位全量实拍与对比图生成、暂停菜单截图、Windows 测试包打包（`dist/NYC-Ride-v0.4-Test-Windows-x64.zip`）与 Wine 冒烟验证。
+1. 等待项目主人审阅 `v0.4` 10 机位对比报告与 Windows 测试包（`dist/NYC-Ride-v0.4-Test-Windows-x64.zip`）并确认视觉验收。
+2. 验收通过后再决定是否将 `develop/v0.4-visual-overhaul` 合入 `main`、同步版本号至 `0.4.0` 并发布新版本 Release；同时可排期替换 AI 骑行者低模坐姿与继续优化招牌过滤颗粒。
