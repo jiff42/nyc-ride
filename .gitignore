@@ -8,3 +8,10 @@ tools/assets/raw/
 __pycache__/
 *.blend1
 previews/
+# Godot --import sidecars & textures extracted from embedded GLBs under models/
+game/assets/models/**/*.import
+game/assets/models/**/*.png
+game/assets/models/**/*.jpg
+game/assets/models/**/*.jpeg
+game/assets/models/**/*.webp
+
